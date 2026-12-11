@@ -22,11 +22,16 @@ env/
 static/uploads/evidence/*
 !static/uploads/evidence/.gitkeep
 
+<<<<<<< HEAD
 # OS / IDE clutter
+=======
+# OS / IDE clutter & archives
+>>>>>>> 310b411540a787d90e2ffcc39d2471d6f0532d27
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+<<<<<<< HEAD
 
 
 venv/
@@ -38,3 +43,6 @@ __pycache__/
 *.sqlite
 *.sqlite3
 .DS_Store
+=======
+*.zip
+>>>>>>> 310b411540a787d90e2ffcc39d2471d6f0532d27

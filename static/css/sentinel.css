@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+=======
+.material-symbols-outlined {
+>>>>>>> 310b411540a787d90e2ffcc39d2471d6f0532d27
   display: inline-block;
   width: 1em;
   height: 1em;
@@ -10,6 +14,7 @@
   vertical-align: middle;
 }
 
+<<<<<<< HEAD
 /* Professional-grade filmic color grading & shadow depth */
 .cinema-shadow {
   box-shadow: 0 24px 48px -12px rgba(0, 32, 70, 0.09), 0 4px 16px -4px rgba(0, 32, 70, 0.04);
@@ -93,4 +98,24 @@
     transform: none !important;
     opacity: 1 !important;
   }
+=======
+.sentinel-toast {
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+/* Custom subtle scrollbars for tables and queues */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+>>>>>>> 310b411540a787d90e2ffcc39d2471d6f0532d27
 }

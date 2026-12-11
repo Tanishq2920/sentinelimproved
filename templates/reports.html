@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+<<<<<<< HEAD
 {% block title %}Crime Reports &amp; FIR Directory — SentinelDB{% endblock %}
 {% block content %}
 <div class="space-y-gutter-lg">
@@ -61,12 +62,71 @@
       </div>
       <p id="fir-record-count" class="font-mono text-mono-sm text-light-on-surface-variant">
         Loading records via <span class="text-teal-accent">vw_full_fir_summary</span>
+=======
+{% block title %}FIR Directory &amp; Case Dossier — CivicShield{% endblock %}
+{% block page_title %}FIR Directory &amp; Printable Dossiers{% endblock %}
+{% block content %}
+<div class="space-y-gutter-lg">
+
+  <!-- Filter & Action Toolbar -->
+  <section class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md space-y-gutter-md">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm flex-1">
+        <input id="fir-search-input" type="text" placeholder="Search FIR #, keyword, IPC/BNS, address..." class="w-full rounded border border-light-outline-variant bg-light-background text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs">
+        <select id="fir-status-filter" aria-label="Filter by status" class="w-full rounded border border-light-outline-variant bg-light-background text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs">
+          <option value="ALL">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Assigned">Assigned</option>
+          <option value="Under Investigation">Under Investigation</option>
+          <option value="Charge Sheet Filed">Charge Sheet Filed</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Closed">Closed</option>
+        </select>
+        <select id="fir-severity-filter" aria-label="Filter by severity" class="w-full rounded border border-light-outline-variant bg-light-background text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs">
+          <option value="ALL">All Severities</option>
+          <option value="Critical">Critical</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <select id="fir-station-filter" aria-label="Filter by station" class="w-full rounded border border-light-outline-variant bg-light-background text-light-on-surface font-body text-body-md px-gutter-md py-gutter-xs">
+          <option value="ALL">All Stations</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <a href="/file-fir" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">note_add</span>
+          <span>File New FIR</span>
+        </a>
+        <button id="refresh-workspace-btn" type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-background text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">Refresh</button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+      <div class="flex flex-wrap items-center gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant mr-1">Scope:</span>
+        <button type="button" data-scope="all" class="scope-pill px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">All Cases</button>
+        <button type="button" data-scope="mine" class="scope-pill px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-background text-light-on-surface-variant font-label text-label-sm">My Assigned / Filed</button>
+        <button type="button" data-scope="station" class="scope-pill px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-background text-light-on-surface-variant font-label text-label-sm">My Precinct</button>
+        <span class="font-label text-label-sm text-light-on-surface-variant ml-2">Date:</span>
+        <input id="fir-date-from" type="date" aria-label="Date from" class="rounded border border-light-outline-variant bg-light-background px-2 py-1 font-mono text-mono-sm">
+        <span class="text-label-sm text-light-on-surface-variant">to</span>
+        <input id="fir-date-to" type="date" aria-label="Date to" class="rounded border border-light-outline-variant bg-light-background px-2 py-1 font-mono text-mono-sm">
+        <button id="reset-filters-btn" type="button" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-background font-label text-label-sm text-light-primary hover:bg-light-primary-container">Reset</button>
+      </div>
+      <p id="fir-record-count" class="font-mono text-mono-sm text-light-on-surface-variant">
+        Loading records via <span class="text-light-primary">vw_full_fir_summary</span>
+>>>>>>> 310b411540a787d90e2ffcc39d2471d6f0532d27
       </p>
     </div>
   </section>
 
   <!-- Full-Screen FIR Table -->
+<<<<<<< HEAD
   <section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow overflow-x-auto">
+=======
+  <section class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg overflow-x-auto">
+>>>>>>> 310b411540a787d90e2ffcc39d2471d6f0532d27
     <table class="w-full text-left border-collapse">
       <thead>
         <tr class="border-b border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
@@ -76,7 +136,11 @@
           <th class="py-2 px-2">POLICE STATION</th>
           <th class="py-2 px-2">ASSIGNED OFFICER</th>
           <th class="py-2 px-2">STATUS</th>
+<<<<<<< HEAD
           <th class="py-2 pl-4 text-right">DOSSIER</th>
+=======
+          <th class="py-2 pl-4 text-right">ACTIONS</th>
+>>>>>>> 310b411540a787d90e2ffcc39d2471d6f0532d27
         </tr>
       </thead>
       <tbody id="fir-workspace-tbody" class="divide-y divide-light-outline-variant font-body text-body-md"></tbody>
