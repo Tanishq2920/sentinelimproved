@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}File New FIR / Report Crime — SentinelDB{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+  <!-- Left: Full-Page FIR Intake Form with Drag-and-Drop Evidence Upload -->
+  <section class="lg:col-span-8 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl cinema-shadow space-y-gutter-lg">
+    <div class="border-b border-light-outline-variant pb-gutter-md">
+      <p class="font-mono text-mono-sm text-teal-accent mb-1">PAGE 04 · CITIZEN &amp; OFFICER INTAKE</p>
+      <h1 class="font-headline text-headline-lg text-light-primary">File New Crime Report / FIR</h1>
+      <p class="font-body text-body-md text-light-on-surface-variant mt-1">
+        Automatically generates a unique <span class="font-mono">FIR-2026-XXXX</span> identifier, computes SLA thresholds, and seals uploaded evidence with SHA-256.
+      </p>
+    </div>
+
+    <form id="page-file-fir-form" class="space-y-gutter-md" enctype="multipart/form-data">
+      <div>
+        <label for="new-fir-title" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Incident Title *</label>
+        <input id="new-fir-title" name="title" type="text" required placeholder="e.g., Unauthorized Wire Transfer at Downtown Branch" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+      </div>
+
+      <div>
+        <label for="new-fir-description" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Detailed Incident Narrative *</label>
+        <textarea id="new-fir-description" name="description" rows="4" required placeholder="Describe what happened, suspect descriptions, vehicles, losses, and sequence of events..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <div>
+          <label for="new-fir-category" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Crime Category &amp; IPC/BNS Section *</label>
+          <select id="new-fir-category" name="category_id" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md"></select>
+        </div>
+        <div>
+          <label for="new-fir-station" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Jurisdiction Police Station *</label>
+          <select id="new-fir-station" name="station_id" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md"></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <div>
+          <label for="new-fir-date" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Incident Date &amp; Time</label>
+          <input id="new-fir-date" name="incident_date" type="datetime-local" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-sm">
+        </div>
+        <div>
+          <label for="new-fir-address" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Incident Location Address *</label>
+          <input id="new-fir-address" name="location_address" type="text" required placeholder="Street, landmark, sector..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md">
+        </div>
+      </div>
+
+      <div id="new-fir-officer-row" class="hidden">
+        <label for="new-fir-officer" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Assign Investigating Officer Immediately (Officer/Admin Only)</label>
+        <select id="new-fir-officer" name="assigned_officer_id" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md"></select>
+      </div>
+
+      <!-- Drag & Drop Evidence Upload Zone -->
+      <div class="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant space-y-gutter-sm">
+        <p class="font-label text-label-sm text-light-primary">Initial Proof / Evidence Attachment (Optional)</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <select id="new-fir-ev-type" name="evidence_type" class="rounded border border-light-outline-variant bg-white px-gutter-sm py-gutter-xs font-body text-body-md">
+            <option value="Crime Scene Photo">Crime Scene Photo</option>
+            <option value="CCTV Footage">CCTV Footage</option>
+            <option value="Document">Document</option>
+            <option value="Forensic Report">Forensic Report</option>
+            <option value="Witness Statement">Witness Statement</option>
+          </select>
+          <input id="new-fir-ev-title" name="evidence_title" type="text" placeholder="Evidence title..." class="rounded border border-light-outline-variant bg-white px-gutter-sm py-gutter-xs font-body text-body-md">
+        </div>
+        <label id="fir-dropzone" for="new-fir-ev-file" class="flex flex-col items-center justify-center p-gutter-lg rounded-lg border-2 border-dashed border-light-outline-variant bg-white hover:border-teal-accent cursor-pointer transition-colors text-center">
+          <span class="material-symbols-outlined text-3xl text-teal-accent mb-1" aria-hidden="true">cloud_upload</span>
+          <span id="fir-dropzone-label" class="font-body text-body-md text-light-primary font-semibold">Drag &amp; drop photo/PDF here, or click to browse</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant mt-1">Allowed: .jpg, .jpeg, .png, .webp, .pdf (Max 16 MB · SHA-256 sealed)</span>
+          <input id="new-fir-ev-file" name="evidence_file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="sr-only">
+        </label>
+      </div>
+
+      <label class="inline-flex items-center gap-gutter-sm text-body-md text-light-on-surface-variant cursor-pointer">
+        <input id="new-fir-anon" name="is_anonymous" type="checkbox" value="1" class="rounded border-light-outline-variant text-light-primary">
+        <span>File anonymously (redact reporter name &amp; email in summary views)</span>
+      </label>
+
+      <div class="pt-gutter-sm flex flex-wrap justify-end gap-gutter-sm">
+        <a href="/reports" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface-variant">Cancel</a>
+        <button type="submit" class="px-gutter-xl py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container cinema-shadow">Submit Official FIR</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Right: Confirmation Receipt & Citizen Filing Guide -->
+  <aside class="lg:col-span-4 space-y-gutter-lg">
+    <div id="filed-fir-receipt" class="hidden bg-emerald-container/40 rounded-xl border border-emerald-accent/40 p-gutter-lg space-y-gutter-sm cinema-shadow">
+      <div class="flex items-center gap-2 text-on-emerald-container">
+        <span class="material-symbols-outlined">verified</span>
+        <span class="font-label text-label-lg">FIR Registered Successfully</span>
+      </div>
+      <p id="receipt-fir-number" class="font-headline text-headline-md text-light-primary">FIR-2026-XXXX</p>
+      <p id="receipt-fir-title" class="font-body text-body-md text-light-on-surface"></p>
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button id="receipt-inspect-btn" type="button" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">Open Dossier</button>
+        <a id="receipt-print-link" href="#" target="_blank" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-white text-light-primary font-label text-label-sm">Print Official FIR</a>
+      </div>
+    </div>
+
+    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow space-y-gutter-sm">
+      <h2 class="font-title text-title-lg text-light-primary">3NF Automated Intake Pipeline</h2>
+      <ul class="space-y-2 text-body-md text-light-on-surface-variant">
+        <li class="flex items-start gap-2"><span class="font-mono text-teal-accent">1.</span><span>Creates row in <span class="font-mono text-light-primary">crime_reports</span> with unique <span class="font-mono">FIR-2026-XXXX</span>.</span></li>
+        <li class="flex items-start gap-2"><span class="font-mono text-teal-accent">2.</span><span>Uploads proof to <span class="font-mono text-light-primary">static/uploads/evidence/</span> with UUID prefix + SHA-256 digest.</span></li>
+        <li class="flex items-start gap-2"><span class="font-mono text-teal-accent">3.</span><span>Trigger <span class="font-mono text-light-primary">trg_evidence_custody_init</span> logs initial custody record automatically.</span></li>
+      </ul>
+    </div>
+  </aside>
+
+</div>
+{% endblock %}

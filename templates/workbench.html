@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Investigation &amp; Evidence Workbench — SentinelDB{% endblock %}
+{% block content %}
+<div class="space-y-gutter-lg">
+
+  <!-- Page Header -->
+  <section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+    <div>
+      <p class="font-mono text-mono-sm text-teal-accent mb-1">PAGE 05 · OFFICER &amp; ADMIN WORKBENCH</p>
+      <h1 class="font-headline text-headline-lg text-light-primary">Investigation &amp; Evidence Workbench</h1>
+      <p class="font-body text-body-md text-light-on-surface-variant mt-1">
+        Update case statuses, assign officers, register suspects &amp; witnesses, upload forensic evidence, and record chain-of-custody transfers.
+      </p>
+    </div>
+    <div id="wb-role-notice" class="hidden px-gutter-md py-gutter-xs rounded-lg bg-amber-container text-on-amber-container font-label text-label-sm flex items-center gap-2">
+      <span>Currently in Citizen persona —</span>
+      <button type="button" id="wb-switch-officer-btn" class="underline font-bold">Switch to Insp. Arjun Mehta</button>
+    </div>
+  </section>
+
+  <!-- Main Workbench Split: Case Queue Sidebar + Active Case Workbench -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+    <!-- Left Sidebar: Case Selector Queue -->
+    <aside class="lg:col-span-4 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md cinema-shadow space-y-gutter-sm">
+      <div class="flex items-center justify-between">
+        <h2 class="font-title text-title-lg text-light-primary">Case Queue</h2>
+        <span id="wb-queue-count" class="font-mono text-mono-sm text-teal-accent">0 cases</span>
+      </div>
+      <input id="wb-queue-search" type="text" placeholder="Filter FIR # or title..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs text-body-md">
+      <div id="wb-case-queue" class="space-y-2 max-h-[68vh] overflow-y-auto pr-1"></div>
+    </aside>
+
+    <!-- Right Main Panel: Active Case Operations -->
+    <section id="wb-active-panel" class="lg:col-span-8 space-y-gutter-lg">
+      <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow">
+        <div class="flex flex-wrap items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+          <div>
+            <p id="wb-fir-meta" class="font-mono text-mono-sm text-teal-accent">Select a case from the queue</p>
+            <h2 id="wb-fir-title" class="font-headline text-headline-md text-light-primary mt-1">-</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="wb-fir-status-badge" class="px-3 py-1 rounded-full bg-teal-container text-on-teal-container font-label text-label-sm">-</span>
+            <a id="wb-print-link" href="#" target="_blank" class="px-3 py-1 rounded border border-light-outline-variant bg-light-surface-container-low text-light-primary font-label text-label-sm hover:bg-light-secondary-container">Print Dossier</a>
+          </div>
+        </div>
+        <p id="wb-fir-desc" class="font-body text-body-md text-light-on-surface-variant mt-gutter-md"></p>
+
+        <!-- Status & Assignment Update Form -->
+        <form id="wb-status-form" class="mt-gutter-lg p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant space-y-gutter-sm">
+          <p class="font-label text-label-sm text-teal-accent">1. Status Progression &amp; Officer Assignment (Fires trg_audit_case_updates &amp; Load Triggers)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <div>
+              <label for="wb-status-select" class="block text-label-sm text-light-on-surface-variant mb-1">Case Status</label>
+              <select id="wb-status-select" class="w-full rounded border border-light-outline-variant bg-white px-gutter-sm py-gutter-xs text-body-md">
+                <option value="Pending">Pending</option>
+                <option value="Assigned">Assigned</option>
+                <option value="Under Investigation">Under Investigation</option>
+                <option value="Charge Sheet Filed">Charge Sheet Filed</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+              </select>
+            </div>
+            <div>
+              <label for="wb-officer-select" class="block text-label-sm text-light-on-surface-variant mb-1">Assigned Officer</label>
+              <select id="wb-officer-select" class="w-full rounded border border-light-outline-variant bg-white px-gutter-sm py-gutter-xs text-body-md"></select>
+            </div>
+          </div>
+          <div>
+            <label for="wb-remarks-input" class="block text-label-sm text-light-on-surface-variant mb-1">Investigation Remarks</label>
+            <input id="wb-remarks-input" type="text" placeholder="Enter forensic findings, interrogation update, or charge sheet details..." class="w-full rounded border border-light-outline-variant bg-white px-gutter-sm py-gutter-xs text-body-md">
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-gutter-lg py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">Update Case &amp; Trigger Logs</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Suspects & Witnesses Panel -->
+      <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow space-y-gutter-md">
+        <h3 class="font-headline text-title-lg text-light-primary">2. Suspects, Witnesses &amp; Victims (suspects_and_witnesses)</h3>
+        <form id="wb-person-form" class="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant space-y-gutter-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-gutter-sm">
+            <select id="wb-person-type" class="rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+              <option value="Suspect">Suspect</option>
+              <option value="Witness">Witness</option>
+              <option value="Victim">Victim</option>
+            </select>
+            <input id="wb-person-name" type="text" required placeholder="Full Name" class="rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+            <input id="wb-person-age" type="number" min="0" max="120" placeholder="Age" class="rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+            <select id="wb-person-custody" class="rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+              <option value="At Large">At Large</option>
+              <option value="Detained">Detained</option>
+              <option value="Cleared">Cleared</option>
+              <option value="N/A">N/A</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+            <input id="wb-person-marks" type="text" placeholder="Identifying marks..." class="rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+            <input id="wb-person-notes" type="text" placeholder="Statement or notes..." class="sm:col-span-2 rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">Register Person</button>
+          </div>
+        </form>
+        <div id="wb-persons-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Evidence Upload & Chain of Custody Panel -->
+      <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow space-y-gutter-md">
+        <h3 class="font-headline text-title-lg text-light-primary">3. Evidence Locker &amp; Chain of Custody</h3>
+        <form id="wb-evidence-form" class="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant space-y-gutter-sm" enctype="multipart/form-data">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+            <select name="evidence_type" class="rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+              <option value="Crime Scene Photo">Crime Scene Photo</option>
+              <option value="CCTV Footage">CCTV Footage</option>
+              <option value="Document">Document</option>
+              <option value="Forensic Report">Forensic Report</option>
+              <option value="Witness Statement">Witness Statement</option>
+            </select>
+            <input name="title" type="text" required placeholder="Evidence title..." class="rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+            <input name="file" type="file" required accept=".jpg,.jpeg,.png,.webp,.pdf" class="text-xs font-mono">
+          </div>
+          <div class="flex flex-col sm:flex-row gap-gutter-sm">
+            <input name="description" type="text" placeholder="Forensic description..." class="flex-1 rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+            <button type="submit" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">Upload &amp; Seal SHA-256</button>
+          </div>
+        </form>
+        <div id="wb-evidence-list" class="space-y-2"></div>
+
+        <form id="wb-custody-form" class="hidden p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant space-y-gutter-sm">
+          <p class="font-label text-label-sm text-teal-accent">Record Chain of Custody Action (chain_of_custody_logs)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+            <select id="wb-custody-ev-id" class="rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md"></select>
+            <select id="wb-custody-action" class="rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+              <option value="Collected">Collected</option>
+              <option value="Verified">Verified</option>
+              <option value="Transferred to Lab">Transferred to Lab</option>
+              <option value="Uploaded">Uploaded</option>
+            </select>
+            <input id="wb-custody-remarks" type="text" placeholder="Custody remarks..." class="rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-gutter-md py-gutter-xs rounded bg-teal-accent text-white font-label text-label-sm">Log Custody Transfer</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Investigation & Custody Timeline -->
+      <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow space-y-gutter-md">
+        <h3 class="font-headline text-title-lg text-light-primary">4. Investigation &amp; Custody Audit Trail</h3>
+        <div id="wb-logs-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+  </div>
+
+</div>
+{% endblock %}
