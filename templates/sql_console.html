@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Live SQL Console &amp; ER Schema — SentinelDB{% endblock %}
+{% block content %}
+<div class="space-y-gutter-xl">
+
+  <!-- Header -->
+  <section class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+    <div>
+      <p class="font-mono text-mono-sm text-teal-accent mb-1">PAGE 07 · 9-TABLE 3NF RELATIONAL CORE</p>
+      <h1 class="font-headline text-headline-lg text-light-primary">Live SQL Console &amp; ER Schema</h1>
+      <p class="font-body text-body-md text-light-on-surface-variant mt-1">
+        Execute read-only <span class="font-mono">SELECT</span> queries against <span class="font-mono">crms.db?mode=ro</span> (<span class="font-mono">PRAGMA query_only = ON</span>), inspect all 9 tables, 4 triggers, and 3 views.
+      </p>
+    </div>
+    <a href="/db-manager" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container shrink-0">Open Editable 9-Table Grid &rarr;</a>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+    <!-- Left: Interactive Read-Only SQL Console + Backend SQL Stream -->
+    <div class="lg:col-span-6 space-y-gutter-lg">
+      <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow">
+        <div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
+          <div>
+            <h2 class="font-title text-title-lg text-light-primary">Interactive Read-Only SQL Query Runner</h2>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">crms.db?mode=ro · PRAGMA query_only = ON</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-teal-container text-on-teal-container font-label text-label-sm">LIVE</span>
+        </div>
+
+        <div class="flex flex-wrap gap-gutter-sm my-gutter-md" role="tablist" aria-label="SQL query presets">
+          <button type="button" data-sql-preset="sla" class="sql-preset-btn px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Show Overdue SLA Cases</button>
+          <button type="button" data-sql-preset="dossier" class="sql-preset-btn px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm">Join 5 Tables for FIR Dossier</button>
+          <button type="button" data-sql-preset="station" class="sql-preset-btn px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm">Station Performance Analytics</button>
+          <button type="button" data-sql-preset="audit" class="sql-preset-btn px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm">Check Trigger Audit Logs</button>
+          <button type="button" data-sql-preset="custody" class="sql-preset-btn px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm">Chain of Custody Trigger Logs</button>
+          <button type="button" data-sql-preset="officer" class="sql-preset-btn px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm">Officer Active Load</button>
+        </div>
+
+        <label for="sql-query-input" class="sr-only">SQL query</label>
+        <textarea id="sql-query-input" rows="5" class="w-full p-gutter-md rounded-lg bg-light-surface-container font-mono text-mono-md text-light-primary border border-light-outline-variant focus:outline-none focus:ring-2 focus:ring-light-primary">SELECT fir_number, title, severity_level, sla_hours, hours_elapsed, hours_overdue, station_name
+FROM vw_overdue_sla_cases
+ORDER BY hours_overdue DESC;</textarea>
+
+        <div class="mt-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <span id="sql-status-label" class="font-mono text-mono-sm text-light-on-surface-variant">Ready · Read-only connection</span>
+          <button id="execute-sql-btn" type="button" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">Execute SELECT Query</button>
+        </div>
+
+        <div id="sql-output" class="mt-gutter-md p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant overflow-x-auto max-h-80"></div>
+      </div>
+
+      <!-- Real-Time Backend SQL Stream -->
+      <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow">
+        <div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
+          <div>
+            <h2 class="font-title text-title-lg text-light-primary">Real-Time Backend SQL Stream</h2>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant">Live parameterized SQL executed by Flask</p>
+          </div>
+          <span id="sql-stream-badge" class="px-3 py-1 rounded-full bg-emerald-container text-on-emerald-container font-mono text-mono-sm">LIVE</span>
+        </div>
+        <div id="sql-stream-list" class="mt-gutter-md space-y-gutter-sm max-h-72 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- Right: 9-Table ER Schema Cards + Triggers & Views -->
+    <div class="lg:col-span-6 space-y-gutter-lg">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <a href="/db-manager?table=crime_reports" class="block p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant cinema-shadow hover:border-light-primary transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-mono-md text-light-primary">crime_reports</span>
+            <span data-table-count="crime_reports" class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">12 rows</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">PK report_id · UNIQUE fir_number · FK reporter_id, category_id, station_id, assigned_officer_id</p>
+        </a>
+
+        <a href="/db-manager?table=chain_of_custody_logs" class="block p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant cinema-shadow hover:border-light-primary transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-mono-md text-light-primary">chain_of_custody_logs</span>
+            <span data-table-count="chain_of_custody_logs" class="px-2 py-0.5 rounded-full bg-teal-container text-on-teal-container font-mono text-mono-sm">5 rows</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">PK custody_id · FK evidence_id (CASCADE) · FK handled_by_officer_id · action · logged_at</p>
+        </a>
+
+        <a href="/db-manager?table=evidence" class="block p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant cinema-shadow hover:border-light-primary transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-mono-md text-light-primary">evidence</span>
+            <span data-table-count="evidence" class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">3 rows</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">PK evidence_id · FK report_id (CASCADE) · FK uploaded_by_user_id · sha256_hash</p>
+        </a>
+
+        <a href="/db-manager?table=crime_categories" class="block p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant cinema-shadow hover:border-light-primary transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-mono-md text-light-primary">crime_categories</span>
+            <span data-table-count="crime_categories" class="px-2 py-0.5 rounded-full bg-amber-container text-on-amber-container font-mono text-mono-sm">7 rows</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">PK category_id · category_name · ipc_bns_section · severity_level · sla_hours</p>
+        </a>
+
+        <a href="/db-manager?table=users" class="block p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant cinema-shadow hover:border-light-primary transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-mono-md text-light-primary">users</span>
+            <span data-table-count="users" class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">17 rows</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">PK user_id · full_name · email (UNIQUE) · phone · role · is_verified</p>
+        </a>
+
+        <a href="/db-manager?table=officers" class="block p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant cinema-shadow hover:border-light-primary transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-mono-md text-light-primary">officers</span>
+            <span data-table-count="officers" class="px-2 py-0.5 rounded-full bg-teal-container text-on-teal-container font-mono text-mono-sm">6 rows</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">PK officer_id · FK user_id · FK station_id · badge_number · active_case_count</p>
+        </a>
+
+        <a href="/db-manager?table=police_stations" class="block p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant cinema-shadow hover:border-light-primary transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-mono-md text-light-primary">police_stations</span>
+            <span data-table-count="police_stations" class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">4 rows</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">PK station_id · station_name · jurisdiction_area · lat/lng · contact_number · city</p>
+        </a>
+
+        <a href="/db-manager?table=suspects_and_witnesses" class="block p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant cinema-shadow hover:border-light-primary transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-mono-md text-light-primary">suspects_and_witnesses</span>
+            <span data-table-count="suspects_and_witnesses" class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">10 rows</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">PK person_id · FK report_id (CASCADE) · person_type · custody_status · statement_or_notes</p>
+        </a>
+
+        <a href="/db-manager?table=investigation_logs" class="block sm:col-span-2 p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant cinema-shadow hover:border-light-primary transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono text-mono-md text-light-primary">investigation_logs</span>
+            <span data-table-count="investigation_logs" class="px-2 py-0.5 rounded-full bg-emerald-container text-on-emerald-container font-mono text-mono-sm">13 rows · 4 Triggers Active</span>
+          </div>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant">PK log_id · FK report_id (CASCADE) · FK officer_id · previous_status · new_status · action_taken · remarks</p>
+        </a>
+      </div>
+
+      <!-- Triggers & Views Summary Card -->
+      <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow space-y-gutter-sm">
+        <h3 class="font-title text-title-lg text-light-primary">Automated SQL Triggers &amp; Views</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm font-mono text-mono-sm">
+          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+            <p class="text-teal-accent font-semibold mb-1">4 SQL Triggers</p>
+            <ul class="space-y-1 text-light-on-surface-variant">
+              <li>• trg_audit_case_updates</li>
+              <li>• trg_increment_officer_load</li>
+              <li>• trg_decrement_officer_load</li>
+              <li>• trg_evidence_custody_init</li>
+            </ul>
+          </div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant">
+            <p class="text-light-primary font-semibold mb-1">SQL Views</p>
+            <ul class="space-y-1 text-light-on-surface-variant">
+              <li>• vw_full_fir_summary</li>
+              <li>• vw_station_performance_analytics</li>
+              <li>• vw_overdue_sla_cases</li>
+              <li>• (+ dashboard/stats aliases)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SentinelDB — Forensic Crime Reporting &amp; Management System{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'teal-accent': '#0F766E',
+            'teal-container': '#CCFBF1',
+            'on-teal-container': '#115E59',
+            'amber-accent': '#B45309',
+            'amber-container': '#FEF3C7',
+            'on-amber-container': '#92400E',
+            'emerald-accent': '#047857',
+            'emerald-container': '#D1FAE5',
+            'on-emerald-container': '#065F46',
+            'bronze-accent': '#996F3A',
+            'light-primary': '#002046',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#1B365D',
+            'light-on-primary-container': '#87A0CD',
+            'light-secondary': '#565F70',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#D7E0F5',
+            'light-on-secondary-container': '#5A6375',
+            'light-tertiary': '#321C00',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#4F2F00',
+            'light-on-tertiary-container': '#C6965E',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#FAF9FD',
+            'light-on-background': '#1A1B1E',
+            'light-surface': '#FAF9FD',
+            'light-surface-dim': '#DAD9DD',
+            'light-surface-bright': '#FAF9FD',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F4F3F7',
+            'light-surface-container': '#EFEDF1',
+            'light-surface-container-high': '#E9E7EB',
+            'light-surface-container-highest': '#E3E2E6',
+            'light-on-surface': '#1A1B1E',
+            'light-surface-variant': '#E0E2EC',
+            'light-on-surface-variant': '#44474E',
+            'light-outline': '#74777F',
+            'light-outline-variant': '#C4C6CF',
+            'light-inverse-surface': '#2F3033',
+            'light-inverse-on-surface': '#F1F0F4',
+            'light-inverse-primary': '#AEC7F7'
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px'
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '64px',
+            'page-margin': '32px'
+          },
+          fontFamily: {
+            'display': ['"Playfair Display"', 'serif'],
+            'headline': ['"Playfair Display"', 'serif'],
+            'title': ['"Raleway"', 'sans-serif'],
+            'body': ['"Raleway"', 'sans-serif'],
+            'label': ['"Raleway"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace']
+          },
+          fontSize: {
+            'display-lg': ['64px', { lineHeight: '70px', letterSpacing: '-1.2px', fontWeight: '600' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'display-md': ['48px', { lineHeight: '54px', letterSpacing: '-0.8px', fontWeight: '600' }],
+            'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+            'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.4px', fontWeight: '600' }],
+            'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+            'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }]
+          },
+          transitionDuration: {
+            'state-change': '180ms',
+            'card-flip': '600ms',
+            'surface-enter': '500ms'
+          },
+          transitionTimingFunction: {
+            'state-change': 'cubic-bezier(0.22, 1, 0.36, 1)',
+            'card-flip': 'cubic-bezier(0.22, 1, 0.36, 1)',
+            'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)'
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sentinel.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body data-page="{{ active_page }}" class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-primary">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Persistent Editorial Header & Multi-Page Navigation -->
+    <header class="sticky top-0 z-40 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- Brand Identity -->
+        <a href="/dashboard" class="flex items-center gap-gutter-sm group">
+          <div class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm group-hover:bg-light-primary-container transition-colors">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">verified_user</span>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-headline text-title-lg text-light-primary">SentinelDB</span>
+              <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-teal-container text-on-teal-container font-mono text-mono-sm">9-TABLE 3NF</span>
+            </div>
+            <span class="font-body text-label-sm text-light-on-surface-variant hidden sm:block">Forensic Crime Reporting &amp; Management</span>
+          </div>
+        </a>
+
+        <!-- Multi-Page Navigation Links -->
+        <nav aria-label="Primary pages" class="flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-light-surface-container-low border border-light-outline-variant">
+          {% set nav_items = [
+            ('dashboard', '/dashboard', 'dashboard', 'Dashboard'),
+            ('reports', '/reports', 'folder_open', 'FIR Directory'),
+            ('file-fir', '/file-fir', 'post_add', 'File FIR'),
+            ('workbench', '/workbench', 'gavel', 'Workbench'),
+            ('db-manager', '/db-manager', 'table_view', '9-Table CRUD'),
+            ('sql-console', '/sql-console', 'terminal', 'SQL & Schema'),
+            ('login', '/login', 'badge', 'Login / Roles')
+          ] %}
+          {% for key, href, icon, label in nav_items %}
+          <a href="{{ href }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-label text-label-sm transition-colors duration-state-change {{ 'bg-light-primary text-light-on-primary shadow-sm' if active_page == key else 'text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container' }}">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{{ icon }}</span>
+            <span>{{ label }}</span>
+          </a>
+          {% endfor %}
+        </nav>
+
+        <!-- Active Persona Quick Switcher -->
+        <div class="flex items-center gap-gutter-sm">
+          <label for="role-select" class="sr-only">Active SentinelDB Persona</label>
+          <select id="role-select" class="max-w-[235px] rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-mono text-mono-sm px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-light-primary">
+            <option value="2">Loading personas...</option>
+          </select>
+          <span id="nav-role-pill" class="hidden md:inline-flex px-2.5 py-1 rounded-full bg-teal-container text-on-teal-container font-mono text-mono-sm">OFFICER</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Active Persona Context Strip -->
+    <div class="bg-light-surface-container-low border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-teal-accent" aria-hidden="true"></span>
+          <span id="global-persona-label" class="font-mono text-light-primary">Loading active session...</span>
+        </div>
+        <div class="flex items-center gap-3 font-mono text-light-on-surface-variant">
+          <span id="global-persona-email">crms.db</span>
+          <a href="/login" class="text-teal-accent hover:underline font-semibold">Switch / Sign In &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dedicated Page Content -->
+    <main class="flex-1">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-xl">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+
+    <!-- Editorial Footer -->
+    <footer class="bg-light-surface border-t border-light-outline-variant py-gutter-lg">
+      <div class="max-w-7xl mx-auto px-page-margin flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          SentinelDB — Forensic Crime Reporting &amp; Management System · 9-Table 3NF SQLite + Flask Multi-Page Edition
+        </p>
+        <div class="flex items-center gap-4 font-mono text-mono-sm text-light-on-surface-variant">
+          <a href="/dashboard" class="hover:text-light-primary">Dashboard</a>
+          <a href="/reports" class="hover:text-light-primary">FIRs</a>
+          <a href="/db-manager" class="hover:text-light-primary">9-Table CRUD</a>
+          <a href="/sql-console" class="hover:text-light-primary">SQL Console</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[70] flex flex-col gap-2 max-w-md"></div>
+
+  <!-- Shared FIR Dossier Modal -->
+  <div id="dossier-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 backdrop-blur-sm flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="dossier-modal-title">
+    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg max-w-4xl w-full max-h-[92vh] flex flex-col cinema-shadow-deep">
+      <div class="flex flex-wrap items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <p id="dossier-modal-fir" class="font-mono text-mono-sm text-teal-accent">FIR-2026-0101</p>
+            <span id="dossier-modal-status-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-teal-container text-on-teal-container font-label text-label-sm">Status</span>
+            <span id="dossier-modal-sla-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm">SLA</span>
+          </div>
+          <h3 id="dossier-modal-title" class="font-headline text-headline-md text-light-primary mt-gutter-xs">Case Dossier</h3>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <a id="dossier-print-link" href="#" target="_blank" class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low text-light-primary font-label text-label-sm hover:bg-light-secondary-container">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">print</span>
+            <span>Printable FIR</span>
+          </a>
+          <button id="close-dossier-modal" type="button" aria-label="Close dossier modal" class="w-9 h-9 rounded-full bg-light-surface-container-low text-light-primary flex items-center justify-center hover:bg-light-secondary-container">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-gutter-xs py-gutter-sm border-b border-light-outline-variant">
+        <button type="button" data-dossier-tab="overview" class="dossier-tab-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Overview &amp; Actions</button>
+        <button type="button" data-dossier-tab="evidence" class="dossier-tab-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">Evidence &amp; Custody</button>
+        <button type="button" data-dossier-tab="persons" class="dossier-tab-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">Suspects &amp; Witnesses</button>
+        <button type="button" data-dossier-tab="logs" class="dossier-tab-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">Audit &amp; Trigger Logs</button>
+      </div>
+
+      <div id="dossier-modal-body" class="flex-1 overflow-y-auto py-gutter-md space-y-gutter-md font-body text-body-md"></div>
+
+      <div class="pt-gutter-md border-t border-light-outline-variant flex justify-end gap-gutter-sm">
+        <button id="close-dossier-footer" type="button" class="px-gutter-lg py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Dynamic CRUD Row Add / Edit Modal -->
+  <div id="crud-row-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 backdrop-blur-sm flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="crud-modal-title">
+    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg max-w-2xl w-full max-h-[90vh] flex flex-col cinema-shadow-deep">
+      <div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
+        <div>
+          <p id="crud-modal-subtitle" class="font-mono text-mono-sm text-teal-accent">TABLE CRUD</p>
+          <h3 id="crud-modal-title" class="font-headline text-headline-md text-light-primary">Edit Row</h3>
+        </div>
+        <button id="close-crud-modal" type="button" aria-label="Close CRUD modal" class="w-9 h-9 rounded-full bg-light-surface-container-low text-light-primary flex items-center justify-center hover:bg-light-secondary-container">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="crud-row-form" class="flex-1 overflow-y-auto py-gutter-md space-y-gutter-md">
+        <div id="crud-form-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md"></div>
+        <div class="pt-gutter-md border-t border-light-outline-variant flex justify-end gap-gutter-sm">
+          <button type="button" id="cancel-crud-modal" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface-variant">Cancel</button>
+          <button type="submit" id="save-crud-modal" class="px-gutter-lg py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg">Commit to SQLite</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Image Evidence Lightbox Modal -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-gutter-lg" role="dialog" aria-modal="true">
+    <div class="bg-light-surface-container-lowest rounded-xl max-w-4xl w-full p-gutter-lg space-y-gutter-md cinema-shadow-deep">
+      <div class="flex items-center justify-between">
+        <div>
+          <p id="lightbox-meta" class="font-mono text-mono-sm text-teal-accent"></p>
+          <h4 id="lightbox-title" class="font-headline text-title-lg text-light-primary"></h4>
+        </div>
+        <button id="close-lightbox-btn" type="button" class="w-9 h-9 rounded-full bg-light-surface-container-low text-light-primary flex items-center justify-center">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="bg-black/95 rounded-lg flex items-center justify-center overflow-hidden max-h-[65vh]">
+        <img id="lightbox-img" src="" alt="Forensic evidence preview" class="max-h-[65vh] object-contain">
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <p id="lightbox-hash" class="font-mono text-mono-sm text-light-on-surface-variant break-all"></p>
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">Verified Integrity Hash</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
