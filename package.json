@@ -1,0 +1,23 @@
+{
+  "name": "sentineldb",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SentinelDB — Forensic Crime Reporting & Management System (Express + EJS)",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check db.js && node --check sqlEngine.js && node --check aiAssistant.js && node --check reportExporter.js",
+    "lint": "node --check server.js && node --check db.js && node --check sqlEngine.js && node --check aiAssistant.js && node --check reportExporter.js && node --check static/js/theme.js && node --check static/js/app.js && node --check static/js/modules_extra.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "multer": "^1.4.5-lts.2",
+    "pdfkit": "^0.21.0",
+    "xlsx": "^0.18.5"
+  }
+}

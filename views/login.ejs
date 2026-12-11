@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SentinelDB — Forensic Intelligence Authentication</title>
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('sentineldb_theme') || 'system';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = (pref === 'light' || pref === 'dark') ? pref : (prefersDark ? 'dark' : 'light');
+        var root = document.documentElement;
+        root.setAttribute('data-theme', resolved);
+        root.setAttribute('data-theme-pref', pref);
+        root.classList.toggle('dark', resolved === 'dark');
+        root.style.colorScheme = resolved;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'charcoal': 'var(--bg-primary)',
+            'graphite': 'var(--bg-secondary)',
+            'graphite-elevated': 'var(--bg-elevated)',
+            'graphite-hover': 'var(--bg-hover)',
+            'surface-card': 'var(--bg-card)',
+            'surface-well': 'var(--bg-well)',
+            'hairline': 'var(--border-color)',
+            'crimson': 'var(--accent-primary)',
+            'crimson-bright': 'var(--accent-hover)',
+            'crimson-tint': 'var(--accent-soft)',
+            'ink': 'var(--text-primary)',
+            'ink-muted': 'var(--text-secondary)',
+            'ink-dim': 'var(--text-tertiary)',
+            'teal-accent': 'var(--teal-accent)',
+            'teal-container': 'var(--teal-soft)',
+            'on-teal-container': 'var(--teal-text)',
+            'amber-accent': 'var(--warning)',
+            'amber-container': 'var(--warning-soft)',
+            'on-amber-container': 'var(--warning-text)',
+            'emerald-accent': 'var(--success)',
+            'emerald-container': 'var(--success-soft)',
+            'on-emerald-container': 'var(--success-text)',
+          },
+          fontFamily: {
+            headline: ['"Playfair Display"', 'serif'],
+            title: ['"Raleway"', 'sans-serif'],
+            body: ['"Raleway"', 'sans-serif'],
+            label: ['"Raleway"', 'sans-serif'],
+            mono: ['"Spline Sans Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/sentinel.css">
+  <script src="/static/js/theme.js"></script>
+</head>
+<body data-page="login" class="forensic-grid-bg min-h-screen text-ink font-body antialiased flex flex-col justify-between">
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Top Minimal Security Bar -->
+  <header class="border-b border-hairline/80 glass-panel">
+    <div class="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-md bg-crimson-tint border border-crimson/40 text-accent-fg flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield_lock</span>
+        </div>
+        <div>
+          <p class="font-headline text-lg text-ink leading-tight">SentinelDB</p>
+          <p class="font-mono text-[10px] tracking-widest text-ink-muted uppercase">Forensic Crime Reporting &amp; Management</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="login-theme-toggle-btn" type="button" data-theme-toggle title="Toggle Light / Dark Theme" aria-label="Toggle Light / Dark Theme" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-hairline bg-graphite-elevated text-ink-muted hover:text-ink hover:bg-graphite-hover transition-colors">
+          <span data-theme-icon class="material-symbols-outlined text-[17px] text-amber-accent" aria-hidden="true">light_mode</span>
+          <span data-theme-label class="hidden sm:inline font-mono text-[10.5px] font-medium text-ink">Dark Mode</span>
+        </button>
+        <% if (typeof current_user !== 'undefined' && current_user) { %>
+        <a href="/dashboard" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-graphite-elevated border border-hairline text-xs font-label text-ink hover:border-crimson/50">
+          <span>Return to Dashboard</span>
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+        </a>
+        <% } else { %>
+        <span class="hidden sm:inline font-mono text-[11px] text-ink-muted">AUTHORIZED ACCESS ONLY</span>
+        <% } %>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Authentication Stage -->
+  <main class="flex-1 flex items-center justify-center px-4 py-10">
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+      <!-- Left Briefing Column -->
+      <section class="lg:col-span-5 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded border border-crimson/40 bg-crimson-tint font-mono text-[11px] text-danger-fg">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+          <span>SCRYPT + SHA-256 INTEGRITY GATE</span>
+        </div>
+        <h1 class="font-headline text-3xl sm:text-4xl text-ink leading-tight">
+          Forensic Command &amp; Case Intelligence
+        </h1>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          Sign in with department credentials or register as a verified citizen to file First Information Reports, track investigations, and audit cryptographic evidence records.
+        </p>
+
+        <div class="grid grid-cols-1 gap-2.5 pt-2">
+          <div class="rounded-lg border border-hairline bg-graphite p-3.5 cinema-shadow flex items-start gap-3">
+            <span class="material-symbols-outlined text-accent-fg text-[19px] mt-0.5" aria-hidden="true">fingerprint</span>
+            <div>
+              <p class="text-xs font-semibold text-ink">Cryptographic Chain of Custody</p>
+              <p class="text-[12px] text-ink-muted">Every uploaded document and forensic exhibit is sealed with a SHA-256 digest and audit log.</p>
+            </div>
+          </div>
+          <div class="rounded-lg border border-hairline bg-graphite p-3.5 cinema-shadow flex items-start gap-3">
+            <span class="material-symbols-outlined text-teal-accent text-[19px] mt-0.5" aria-hidden="true">policy</span>
+            <div>
+              <p class="text-xs font-semibold text-ink">Role-Scoped Access Control</p>
+              <p class="text-[12px] text-ink-muted">Dashboards, FIR directories, and database tools adapt strictly to Admin, Officer, and Citizen clearances.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Glassmorphism Auth Card -->
+      <section class="lg:col-span-7">
+        <div class="glass-panel rounded-2xl border border-hairline p-6 sm:p-8 cinema-shadow-deep space-y-5">
+
+          <% if (typeof expired !== 'undefined' && expired) { %>
+          <div id="session-expired-alert" class="rounded-lg border border-amber-accent/40 bg-amber-container px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-warning-fg">
+            <span class="material-symbols-outlined text-[18px] text-amber-accent" aria-hidden="true">schedule</span>
+            <span>Your previous session expired due to inactivity. Please re-authenticate to continue.</span>
+          </div>
+          <% } %>
+
+          <div id="auth-error-banner" class="hidden rounded-lg border border-crimson/50 bg-crimson-tint px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-danger-fg" role="alert">
+            <span class="material-symbols-outlined text-[18px] text-accent-fg" aria-hidden="true">error</span>
+            <span id="auth-error-text"></span>
+          </div>
+
+          <div id="auth-success-banner" class="hidden rounded-lg border border-emerald-accent/40 bg-emerald-container px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-success-fg">
+            <span class="material-symbols-outlined text-[18px] text-emerald-accent" aria-hidden="true">check_circle</span>
+            <span id="auth-success-text"></span>
+          </div>
+
+          <!-- Auth Mode Tabs -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-surface-well border border-hairline">
+            <button type="button" id="auth-tab-login" class="py-2 rounded-md bg-crimson text-white font-label text-xs font-semibold transition-colors">
+              Sign In
+            </button>
+            <button type="button" id="auth-tab-register" class="py-2 rounded-md text-ink-muted hover:text-ink font-label text-xs font-semibold transition-colors">
+              Citizen Registration
+            </button>
+          </div>
+
+          <!-- Sign In Form -->
+          <form id="auth-login-form" class="space-y-4" novalidate>
+            <div>
+              <label for="login-email" class="block font-label text-[11px] text-ink-muted mb-1.5 uppercase tracking-wider">Email Address</label>
+              <input id="login-email" type="email" autocomplete="email" required placeholder="officer@sentineldb.gov" class="w-full rounded-lg border border-hairline bg-surface-well text-ink px-3.5 py-2.5 text-sm placeholder:text-ink-dim focus:border-crimson-bright focus:ring-1 focus:ring-crimson-bright">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="login-password" class="block font-label text-[11px] text-ink-muted uppercase tracking-wider">Password</label>
+                <button type="button" id="open-forgot-btn" class="font-label text-[11px] text-accent-fg hover:underline">Forgot password?</button>
+              </div>
+              <div class="relative">
+                <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter password" class="w-full rounded-lg border border-hairline bg-surface-well text-ink pl-3.5 pr-11 py-2.5 text-sm placeholder:text-ink-dim focus:border-crimson-bright focus:ring-1 focus:ring-crimson-bright">
+                <button type="button" id="toggle-login-pw" aria-label="Show or hide password" class="absolute inset-y-0 right-0 px-3 text-ink-muted hover:text-ink flex items-center">
+                  <span id="toggle-login-pw-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <label class="inline-flex items-center gap-2 text-xs text-ink-muted cursor-pointer select-none">
+                <input id="login-remember" type="checkbox" class="rounded border-hairline bg-surface-well text-crimson-bright focus:ring-crimson-bright">
+                <span>Remember session (7 days)</span>
+              </label>
+              <span class="font-mono text-[10px] text-ink-muted">TLS / SCRYPT</span>
+            </div>
+
+            <button id="login-submit-btn" type="submit" class="w-full py-2.5 rounded-lg bg-crimson hover:bg-crimson-bright text-white font-label text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+              <span id="login-btn-spinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <span id="login-btn-label">Authenticate &amp; Open Dashboard</span>
+            </button>
+
+            <p class="text-center text-xs text-ink-muted pt-1">
+              Need to file a citizen report?
+              <button type="button" id="switch-to-register-link" class="text-accent-fg hover:underline font-semibold">Create a Citizen Account</button>
+            </p>
+          </form>
+
+          <!-- Forgot Password Panel -->
+          <form id="auth-forgot-form" class="hidden space-y-4">
+            <div class="rounded-lg border border-hairline bg-surface-well p-3.5">
+              <p class="text-xs font-semibold text-ink">Credential Recovery Directive</p>
+              <p class="text-[12px] text-ink-muted mt-0.5">Submit your registered email address to queue a reset directive with Command Administration.</p>
+            </div>
+            <div>
+              <label for="forgot-email" class="block font-label text-[11px] text-ink-muted mb-1.5 uppercase tracking-wider">Registered Email</label>
+              <input id="forgot-email" type="email" required placeholder="user@sentineldb.gov" class="w-full rounded-lg border border-hairline bg-surface-well text-ink px-3.5 py-2.5 text-sm">
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="cancel-forgot-btn" class="px-4 py-2 rounded-lg border border-hairline text-xs font-label text-ink-muted hover:text-ink">Back to Sign In</button>
+              <button type="submit" class="flex-1 py-2 rounded-lg bg-crimson hover:bg-crimson-bright text-white text-xs font-label font-semibold">Submit Recovery Request</button>
+            </div>
+          </form>
+
+          <!-- Citizen Registration Form -->
+          <form id="auth-register-form" class="hidden space-y-3.5" novalidate>
+            <div>
+              <label for="reg-name" class="block font-label text-[11px] text-ink-muted mb-1 uppercase tracking-wider">Full Name *</label>
+              <input id="reg-name" type="text" required placeholder="Citizen full name" class="w-full rounded-lg border border-hairline bg-surface-well text-ink px-3.5 py-2 text-sm">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="reg-email" class="block font-label text-[11px] text-ink-muted mb-1 uppercase tracking-wider">Email Address *</label>
+                <input id="reg-email" type="email" required placeholder="citizen@example.com" class="w-full rounded-lg border border-hairline bg-surface-well text-ink px-3.5 py-2 text-sm">
+              </div>
+              <div>
+                <label for="reg-phone" class="block font-label text-[11px] text-ink-muted mb-1 uppercase tracking-wider">Phone Number *</label>
+                <input id="reg-phone" type="text" required placeholder="+91-98..." class="w-full rounded-lg border border-hairline bg-surface-well text-ink px-3.5 py-2 text-sm">
+              </div>
+            </div>
+            <div>
+              <label for="reg-password" class="block font-label text-[11px] text-ink-muted mb-1 uppercase tracking-wider">Password (min 6 characters) *</label>
+              <div class="relative">
+                <input id="reg-password" type="password" required minlength="6" placeholder="Create strong password" class="w-full rounded-lg border border-hairline bg-surface-well text-ink pl-3.5 pr-11 py-2 text-sm">
+                <button type="button" id="toggle-reg-pw" aria-label="Show or hide password" class="absolute inset-y-0 right-0 px-3 text-ink-muted hover:text-ink flex items-center">
+                  <span id="toggle-reg-pw-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+            <button id="reg-submit-btn" type="submit" class="w-full py-2.5 rounded-lg bg-crimson hover:bg-crimson-bright text-white font-label text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+              <span id="reg-btn-spinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <span>Register Verified Citizen Account</span>
+            </button>
+          </form>
+
+          <% if (typeof demo_mode !== 'undefined' && demo_mode) { %>
+          <!-- Non-Production Demo Persona Quick Switcher -->
+          <div class="pt-4 border-t border-hairline space-y-2.5">
+            <div class="flex items-center justify-between">
+              <p class="font-mono text-[10px] tracking-wider text-ink-muted uppercase">Demo Environment · Instant Role Access</p>
+              <span class="font-mono text-[10px] text-teal-accent">Non-Production</span>
+            </div>
+            <div id="login-persona-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          </div>
+          <% } %>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="border-t border-hairline/70 py-4 px-6 text-center font-mono text-[11px] text-ink-muted bg-surface-footer">
+    SentinelDB Forensic Intelligence Engine · Protected Session Environment
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

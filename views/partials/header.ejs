@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'SentinelDB — Forensic Crime Reporting & Management System' %></title>
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('sentineldb_theme') || 'system';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = (pref === 'light' || pref === 'dark') ? pref : (prefersDark ? 'dark' : 'light');
+        var root = document.documentElement;
+        root.setAttribute('data-theme', resolved);
+        root.setAttribute('data-theme-pref', pref);
+        root.classList.toggle('dark', resolved === 'dark');
+        root.style.colorScheme = resolved;
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'charcoal': 'var(--bg-primary)',
+            'graphite': 'var(--bg-secondary)',
+            'graphite-elevated': 'var(--bg-elevated)',
+            'graphite-hover': 'var(--bg-hover)',
+            'surface-card': 'var(--bg-card)',
+            'surface-well': 'var(--bg-well)',
+            'surface-code': 'var(--bg-code)',
+            'surface-strip': 'var(--bg-strip)',
+            'surface-footer': 'var(--bg-footer)',
+            'hairline': 'var(--border-color)',
+            'crimson': 'var(--accent-primary)',
+            'crimson-bright': 'var(--accent-hover)',
+            'crimson-tint': 'var(--accent-soft)',
+            'ink': 'var(--text-primary)',
+            'ink-muted': 'var(--text-secondary)',
+            'ink-dim': 'var(--text-tertiary)',
+            'teal-accent': 'var(--teal-accent)',
+            'teal-container': 'var(--teal-soft)',
+            'on-teal-container': 'var(--teal-text)',
+            'amber-accent': 'var(--warning)',
+            'amber-container': 'var(--warning-soft)',
+            'on-amber-container': 'var(--warning-text)',
+            'emerald-accent': 'var(--success)',
+            'emerald-container': 'var(--success-soft)',
+            'on-emerald-container': 'var(--success-text)',
+            'light-primary': 'var(--text-primary)',
+            'light-on-primary': 'var(--bg-primary)',
+            'light-primary-container': 'var(--accent-primary)',
+            'light-on-primary-container': '#FFFFFF',
+            'light-secondary': 'var(--text-secondary)',
+            'light-secondary-container': 'var(--bg-elevated)',
+            'light-on-secondary-container': 'var(--text-primary)',
+            'light-error': 'var(--danger)',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': 'var(--danger-soft)',
+            'light-on-error-container': 'var(--danger-text)',
+            'light-background': 'var(--bg-primary)',
+            'light-surface': 'var(--bg-primary)',
+            'light-surface-container-lowest': 'var(--bg-secondary)',
+            'light-surface-container-low': 'var(--bg-elevated)',
+            'light-surface-container': 'var(--bg-card)',
+            'light-surface-container-high': 'var(--bg-hover)',
+            'light-on-surface': 'var(--text-primary)',
+            'light-on-surface-variant': 'var(--text-secondary)',
+            'light-outline': 'var(--border-strong)',
+            'light-outline-variant': 'var(--border-color)'
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '10px',
+            'lg': '14px',
+            'xl': '18px',
+            'full': '9999px'
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'page-margin': '24px'
+          },
+          fontFamily: {
+            'display': ['"Playfair Display"', 'serif'],
+            'headline': ['"Playfair Display"', 'serif'],
+            'title': ['"Raleway"', 'sans-serif'],
+            'body': ['"Raleway"', 'sans-serif'],
+            'label': ['"Raleway"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace']
+          },
+          fontSize: {
+            'display-md': ['38px', { lineHeight: '44px', letterSpacing: '-0.6px', fontWeight: '600' }],
+            'display-md-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+            'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '600' }],
+            'headline-md': ['21px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'title-lg': ['16.5px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'body-md': ['13.5px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+            'mono-md': ['12.5px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }]
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <% if (active_page === 'crime-map' || active_page === 'file-fir') { %>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <% } %>
+  <link rel="stylesheet" href="/static/css/sentinel.css">
+  <script src="/static/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<% const uRole = typeof current_user !== 'undefined' && current_user ? current_user.role : 'citizen'; %>
+<body data-page="<%= active_page %>" class="forensic-grid-bg text-ink font-body antialiased selection:bg-crimson-tint selection:text-ink">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Persistent Forensic Intelligence Top Bar -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-hairline">
+      <div class="max-w-[1600px] mx-auto px-4 lg:px-6 py-2.5 flex items-center justify-between gap-3">
+        <!-- Left: Drawer Toggle + Brand Identity -->
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="sidebar-mobile-toggle" type="button" aria-label="Toggle Navigation Menu" class="lg:hidden w-9 h-9 rounded-md border border-hairline bg-graphite-elevated text-ink-muted hover:text-ink flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <a href="/dashboard" class="flex items-center gap-2.5 group shrink-0">
+            <div class="w-9 h-9 rounded-md bg-crimson-tint border border-crimson/40 text-accent-fg flex items-center justify-center group-hover:bg-crimson/25 transition-colors">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield_lock</span>
+            </div>
+            <div class="flex flex-col">
+              <div class="flex items-center gap-2">
+                <span class="font-headline text-title-lg text-ink tracking-tight">SentinelDB</span>
+                <span class="px-1.5 py-0.5 rounded bg-graphite-elevated border border-hairline font-mono text-[10px] text-ink-muted">3NF CORE</span>
+              </div>
+              <span class="font-body text-[11px] text-ink-muted hidden sm:block">Forensic Crime Reporting &amp; Intelligence</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Center: Quick Global FIR Search (Redirects cleanly to Directory) -->
+        <form id="global-topbar-search" class="hidden md:flex items-center flex-1 max-w-md mx-4">
+          <div class="relative w-full">
+            <span class="material-symbols-outlined text-[16px] text-ink-dim absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input id="global-fir-quick-search" type="search" placeholder="Jump to FIR #, IPC/BNS section, officer, or keyword..." class="w-full rounded-md border border-hairline bg-surface-well text-ink pl-9 pr-3 py-1.5 text-xs placeholder:text-ink-dim focus:outline-none focus:ring-1 focus:ring-crimson-bright">
+          </div>
+        </form>
+
+        <!-- Right: Theme Toggle + User Settings + Notification Bell + Role Switcher + Sign Out -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Instant Theme Toggle -->
+          <button id="theme-toggle-btn" type="button" data-theme-toggle title="Toggle Light / Dark Theme" aria-label="Toggle Light / Dark Theme" class="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-md border border-hairline bg-graphite-elevated text-ink-muted hover:text-ink hover:bg-graphite-hover transition-colors">
+            <span data-theme-icon class="material-symbols-outlined text-[18px] text-amber-accent" aria-hidden="true">light_mode</span>
+            <span data-theme-label class="hidden xl:inline font-mono text-[10.5px] font-medium text-ink">Dark Mode</span>
+          </button>
+
+          <!-- User Settings Modal Trigger -->
+          <button id="user-settings-open-btn" type="button" title="User Settings & Appearance" aria-label="User Settings & Appearance" class="w-9 h-9 rounded-md border border-hairline bg-graphite-elevated text-ink-muted hover:text-ink hover:bg-graphite-hover flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+          </button>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button id="notif-bell-btn" type="button" aria-label="Notifications" aria-expanded="false" class="relative w-9 h-9 rounded-md border border-hairline bg-graphite-elevated text-ink-muted hover:text-ink hover:bg-graphite-hover flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">notifications</span>
+              <span id="notif-unread-badge" class="hidden absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-crimson-bright text-white font-mono text-[10px] font-semibold flex items-center justify-center tabular-nums">0</span>
+            </button>
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-[min(360px,calc(100vw-24px))] rounded-xl border border-hairline bg-graphite cinema-shadow-deep z-50 overflow-hidden">
+              <div class="px-4 py-3 border-b border-hairline flex items-center justify-between bg-surface-card">
+                <div>
+                  <p class="font-mono text-[10px] text-accent-fg tracking-wider uppercase">Alert Feed</p>
+                  <p class="font-title text-sm font-semibold text-ink">Notifications</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="notif-read-all-btn" type="button" class="text-[11px] font-label text-ink-muted hover:text-ink">Mark read</button>
+                  <span class="text-hairline">|</span>
+                  <button id="notif-clear-all-btn" type="button" class="text-[11px] font-label text-ink-muted hover:text-danger-fg">Clear</button>
+                </div>
+              </div>
+              <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-hairline"></div>
+            </div>
+          </div>
+
+          <% if (typeof demo_mode === 'undefined' || demo_mode) { %>
+          <label for="role-select" class="sr-only">Active Demo Persona</label>
+          <select id="role-select" class="hidden sm:block max-w-[185px] rounded-md border border-hairline bg-surface-well text-ink font-mono text-[11px] px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-crimson-bright">
+            <option value="">Loading session...</option>
+          </select>
+          <% } %>
+
+          <span id="nav-role-pill" class="hidden md:inline-flex px-2 py-1 rounded border border-hairline bg-graphite-elevated font-mono text-[10px] text-ink uppercase">
+            <%= uRole.toUpperCase() %>
+          </span>
+
+          <button id="logout-btn" type="button" title="Sign Out" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-hairline bg-graphite-elevated text-ink-muted hover:text-ink hover:border-crimson/50 font-label text-[12px] transition-colors">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">logout</span>
+            <span class="hidden md:inline">Sign Out</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Session Context Strip -->
+      <div class="bg-surface-strip border-t border-hairline/80">
+        <div class="max-w-[1600px] mx-auto px-4 lg:px-6 py-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+          <div class="flex items-center gap-2 text-ink-muted">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-accent" aria-hidden="true"></span>
+            <span id="global-persona-label" class="text-ink">
+              <%= typeof current_user !== 'undefined' && current_user ? `${current_user.full_name} (${current_user.role.toUpperCase()})` : 'Authenticated Session' %>
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-ink-muted">
+            <span id="global-persona-email" class="hidden sm:inline"><%= typeof current_user !== 'undefined' && current_user ? current_user.email : '' %></span>
+            <button type="button" id="open-ai-assist-shortcut" class="text-teal-accent hover:text-on-teal-container font-semibold">AI Assistant</button>
+            <span class="text-hairline">|</span>
+            <button type="button" id="open-doc-intel-shortcut" class="text-accent-fg hover:underline font-semibold">Document Intelligence &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sentinel-mobile-backdrop" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"></div>
+
+    <!-- Main 2-Column Workspace: Role-Filtered Sidebar + Active Page -->
+    <div class="flex-1 max-w-[1600px] w-full mx-auto flex items-stretch">
+
+      <!-- Left Collapsible Sidebar Navigation (9 Forensic Categories) -->
+      <%
+        const sidebarGroups = [
+          {
+            title: '1. Overview',
+            roles: ['admin', 'officer', 'citizen'],
+            items: [
+              { key: 'dashboard', href: '/dashboard', icon: 'dashboard', label: 'Dashboard', roles: ['admin', 'officer', 'citizen'] },
+              { key: 'analytics-view', href: '/dashboard#dash-charts-section', icon: 'monitoring', label: 'Analytics & Trends', roles: ['admin', 'officer', 'citizen'] }
+            ]
+          },
+          {
+            title: '2. Crime Management',
+            roles: ['admin', 'officer', 'citizen'],
+            items: [
+              { key: 'reports', href: '/reports', icon: 'folder_open', label: 'Crime Reports / FIRs', roles: ['admin', 'officer', 'citizen'] },
+              { key: 'file-fir', href: '/file-fir', icon: 'post_add', label: 'File New FIR', roles: ['admin', 'officer', 'citizen'] }
+            ]
+          },
+          {
+            title: '3. Investigation',
+            roles: ['admin', 'officer', 'citizen'],
+            items: [
+              { key: 'workbench', href: '/workbench', icon: 'gavel', label: 'Workbench & Tasks', roles: ['admin', 'officer', 'citizen'] },
+              { key: 'wb-persons', href: '/workbench?focus=persons', icon: 'groups', label: 'Suspects & Witnesses', roles: ['admin', 'officer'] },
+              { key: 'wb-timeline', href: '/workbench?focus=timeline', icon: 'timeline', label: 'Case Timeline', roles: ['admin', 'officer', 'citizen'] }
+            ]
+          },
+          {
+            title: '4. Evidence Management',
+            roles: ['admin', 'officer', 'citizen'],
+            items: [
+              { key: 'evidence', href: '/evidence', icon: 'inventory_2', label: 'Evidence Repository', roles: ['admin', 'officer', 'citizen'] },
+              { key: 'ev-custody', href: '/evidence?tab=custody', icon: 'swap_horiz', label: 'Chain of Custody', roles: ['admin', 'officer'] },
+              { key: 'ev-verify', href: '/evidence?tab=verify', icon: 'verified_user', label: 'SHA-256 Verification', roles: ['admin', 'officer', 'citizen'] }
+            ]
+          },
+          {
+            title: '5. Intelligence',
+            roles: ['admin', 'officer', 'citizen'],
+            items: [
+              { key: 'crime-map', href: '/crime-map', icon: 'map', label: 'Geographical Crime Map', roles: ['admin', 'officer'] },
+              { key: 'ai-widget', href: '#ai-assistant', icon: 'neurology', label: 'AI Forensic Assistant', roles: ['admin', 'officer', 'citizen'], actionId: 'sidebar-open-ai-btn' },
+              { key: 'doc-widget', href: '#doc-intel', icon: 'description', label: 'Document Intelligence', roles: ['admin', 'officer', 'citizen'], actionId: 'sidebar-open-doc-btn' }
+            ]
+          },
+          {
+            title: '6. Operations',
+            roles: ['admin', 'officer', 'citizen'],
+            items: [
+              { key: 'operations', href: '/operations?tab=sla', icon: 'timer', label: 'SLA & Deadlines', roles: ['admin', 'officer'] },
+              { key: 'ops-officers', href: '/operations?tab=officers', icon: 'badge', label: 'Officers & Workload', roles: ['admin', 'officer'] },
+              { key: 'ops-stations', href: '/operations?tab=stations', icon: 'local_police', label: 'Police Stations', roles: ['admin', 'officer', 'citizen'] }
+            ]
+          },
+          {
+            title: '7. Database & Audit',
+            roles: ['admin', 'officer'],
+            items: [
+              { key: 'db-manager', href: '/db-manager', icon: 'table_view', label: 'Database Manager', roles: ['admin'] },
+              { key: 'sql-console', href: '/sql-console', icon: 'terminal', label: 'SQL Console', roles: ['admin', 'officer'] },
+              { key: 'sql-er', href: '/sql-console?tab=er', icon: 'schema', label: 'ER Diagram & Schema', roles: ['admin', 'officer'] },
+              { key: 'sql-triggers', href: '/sql-console?tab=triggers', icon: 'bolt', label: 'Triggers & Views', roles: ['admin', 'officer'] },
+              { key: 'sql-audit', href: '/sql-console?tab=audit', icon: 'history', label: 'Audit Explorer', roles: ['admin', 'officer'] },
+              { key: 'sql-edu', href: '/sql-console?tab=edu', icon: 'school', label: 'DBMS Lab (1NF-3NF)', roles: ['admin', 'officer'] }
+            ]
+          },
+          {
+            title: '8. Reports',
+            roles: ['admin', 'officer', 'citizen'],
+            items: [
+              { key: 'reports-center', href: '/reports-center', icon: 'summarize', label: 'Reports & Export Center', roles: ['admin', 'officer', 'citizen'] }
+            ]
+          },
+          {
+            title: '9. Administration',
+            roles: ['admin'],
+            items: [
+              { key: 'admin', href: '/admin', icon: 'admin_panel_settings', label: 'Users & Permissions', roles: ['admin'] },
+              { key: 'admin-security', href: '/admin?tab=security', icon: 'security', label: 'Activity & Security', roles: ['admin'] },
+              { key: 'admin-settings', href: '/admin?tab=settings', icon: 'settings_backup_restore', label: 'Settings & Backups', roles: ['admin'] }
+            ]
+          }
+        ];
+      %>
+      <aside id="sentinel-sidebar" aria-label="Module Navigation" class="hidden lg:flex flex-col fixed lg:sticky top-0 lg:top-[82px] left-0 z-50 lg:z-20 w-64 h-screen lg:h-[calc(100vh-82px)] sentinel-sidebar-surface border-r border-hairline overflow-y-auto px-3 py-4 shrink-0">
+        <div class="flex items-center justify-between lg:hidden pb-3 mb-3 border-b border-hairline">
+          <span class="font-mono text-xs text-ink font-semibold">SENTINEL MODULES</span>
+          <button id="sidebar-mobile-close" type="button" class="w-7 h-7 rounded border border-hairline text-ink-muted hover:text-ink flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        </div>
+        <nav class="space-y-4">
+          <% sidebarGroups.forEach((grp) => { %>
+          <div data-sidebar-group data-roles="<%= grp.roles.join(',') %>" class="<%= grp.roles.includes(uRole) ? '' : 'hidden' %> space-y-1">
+            <p class="px-2.5 font-mono text-[10px] tracking-wider uppercase text-ink-dim"><%= grp.title %></p>
+            <% grp.items.forEach((item) => { %>
+              <% const isCurrent = active_page === item.key; %>
+              <% if (item.actionId) { %>
+              <button type="button" id="<%= item.actionId %>" data-roles="<%= item.roles.join(',') %>" data-nav-key="<%= item.key %>" class="<%= item.roles.includes(uRole) ? 'flex' : 'hidden' %> w-full items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left text-[12.5px] font-label text-ink-muted hover:text-ink hover:bg-graphite-elevated transition-colors">
+                <span class="material-symbols-outlined text-[16px] text-accent-fg shrink-0" aria-hidden="true"><%= item.icon %></span>
+                <span class="truncate"><%= item.label %></span>
+              </button>
+              <% } else { %>
+              <a href="<%= item.href %>" data-roles="<%= item.roles.join(',') %>" data-nav-key="<%= item.key %>" class="<%= item.roles.includes(uRole) ? 'flex' : 'hidden' %> items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[12.5px] font-label transition-colors <%= isCurrent ? 'bg-crimson text-white font-semibold shadow-sm' : 'text-ink-muted hover:text-ink hover:bg-graphite-elevated' %>">
+                <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true"><%= item.icon %></span>
+                <span class="truncate"><%= item.label %></span>
+              </a>
+              <% } %>
+            <% }); %>
+          </div>
+          <% }); %>
+        </nav>
+      </aside>
+
+      <!-- Dedicated Page Content -->
+      <main class="flex-1 min-w-0">
+        <div class="px-4 sm:px-6 lg:px-8 py-gutter-lg pb-28">

@@ -1,0 +1,108 @@
+<%- include('partials/header', { active_page, pageTitle: 'Crime Reports & FIR Directory — SentinelDB' }) %>
+<div class="space-y-gutter-lg">
+
+  <!-- Directory Header Banner -->
+  <section class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <p class="font-mono text-[11px] text-teal-accent mb-1 uppercase">VW_FULL_FIR_SUMMARY · CASE DIRECTORY</p>
+      <h1 class="font-headline text-headline-lg text-ink">Crime Reports &amp; FIR Directory</h1>
+      <p class="font-body text-body-md text-ink-muted mt-1">
+        Search, filter by officer/reporter/suspect/category, edit authorized FIR details, verify SHA-256 hashes, and export official dossiers.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <a href="/reports-center" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-graphite-elevated border border-hairline text-ink hover:bg-graphite-hover rounded-md font-label text-xs font-semibold">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">summarize</span>
+        <span>Export Reports</span>
+      </a>
+      <a href="/file-fir" class="inline-flex items-center gap-1.5 px-4 py-2 bg-crimson hover:bg-crimson-bright text-white rounded-md font-label text-xs font-semibold">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">post_add</span>
+        <span>File New FIR</span>
+      </a>
+      <button id="refresh-workspace-btn" type="button" class="px-4 py-2 bg-graphite-elevated text-ink border border-hairline rounded-md font-label text-xs font-semibold hover:bg-graphite-hover">
+        Refresh
+      </button>
+    </div>
+  </section>
+
+  <!-- Search & Advanced Filter Bar -->
+  <section class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow flex flex-col gap-3">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <input id="fir-search-input" type="text" placeholder="Search FIR #, keyword, IPC/BNS, address..." class="w-full rounded-md border border-hairline bg-surface-well text-ink font-body text-body-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-crimson-bright">
+      <select id="fir-status-filter" aria-label="Filter by status" class="w-full rounded-md border border-hairline bg-surface-well text-ink font-body text-body-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-crimson-bright">
+        <option value="ALL">All Statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="Assigned">Assigned</option>
+        <option value="Under Investigation">Under Investigation</option>
+        <option value="Charge Sheet Filed">Charge Sheet Filed</option>
+        <option value="Resolved">Resolved</option>
+        <option value="Closed">Closed</option>
+      </select>
+      <select id="fir-severity-filter" aria-label="Filter by severity" class="w-full rounded-md border border-hairline bg-surface-well text-ink font-body text-body-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-crimson-bright">
+        <option value="ALL">All Severities</option>
+        <option value="Critical">Critical</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <select id="fir-station-filter" aria-label="Filter by station" class="w-full rounded-md border border-hairline bg-surface-well text-ink font-body text-body-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-crimson-bright">
+        <option value="ALL">All Stations</option>
+      </select>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <select id="fir-category-filter" aria-label="Filter by category" class="rounded-md border border-hairline bg-surface-well text-ink font-body text-xs px-3 py-1.5">
+        <option value="ALL">All Categories</option>
+      </select>
+      <select id="fir-officer-filter" aria-label="Filter by assigned officer" class="rounded-md border border-hairline bg-surface-well text-ink font-body text-xs px-3 py-1.5">
+        <option value="ALL">All Investigating Officers</option>
+      </select>
+      <input id="fir-reporter-filter" type="text" placeholder="Filter by reporter name..." class="rounded-md border border-hairline bg-surface-well text-ink font-body text-xs px-3 py-1.5">
+      <input id="fir-suspect-filter" type="text" placeholder="Filter by suspect / witness..." class="rounded-md border border-hairline bg-surface-well text-ink font-body text-xs px-3 py-1.5">
+      <select id="fir-sort-select" aria-label="Sort crime reports" class="rounded-md border border-hairline bg-surface-well text-ink font-mono text-xs px-3 py-1.5">
+        <option value="newest">Sort: Newest First</option>
+        <option value="oldest">Sort: Oldest First</option>
+        <option value="priority_desc">Sort: Highest Priority</option>
+        <option value="sla_risk">Sort: SLA Risk / Overdue</option>
+        <option value="status">Sort: Case Status</option>
+      </select>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-label text-[11px] text-ink-muted">Scope:</span>
+        <button type="button" data-scope="all" class="scope-pill px-3 py-1 rounded bg-crimson text-white font-label text-[11px]">All Cases</button>
+        <button type="button" data-scope="mine" class="scope-pill px-3 py-1 rounded bg-surface-well border border-hairline text-ink-muted font-label text-[11px] hover:text-ink">My Assigned / Filed</button>
+        <button type="button" data-scope="station" class="scope-pill px-3 py-1 rounded bg-surface-well border border-hairline text-ink-muted font-label text-[11px] hover:text-ink">My Precinct</button>
+        <span class="font-label text-[11px] text-ink-muted ml-2">Date:</span>
+        <input id="fir-date-from" type="date" aria-label="Date from" class="rounded border border-hairline bg-surface-well text-ink px-2 py-1 font-mono text-[11px]">
+        <span class="text-[11px] text-ink-muted">to</span>
+        <input id="fir-date-to" type="date" aria-label="Date to" class="rounded border border-hairline bg-surface-well text-ink px-2 py-1 font-mono text-[11px]">
+        <button id="reset-filters-btn" type="button" class="px-3 py-1 rounded bg-graphite-elevated border border-hairline font-label text-[11px] text-ink hover:bg-graphite-hover">Reset Filters</button>
+      </div>
+      <p id="fir-record-count" class="font-mono text-[11px] text-ink-muted">
+        Loading records via <span class="text-teal-accent">vw_full_fir_summary</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- Full-Screen FIR Table -->
+  <section class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow overflow-x-auto">
+    <table class="sentinel-table w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-hairline font-mono text-[11px] text-ink-muted">
+          <th class="py-2 pr-4">FIR &amp; PRIORITY</th>
+          <th class="py-2 px-2">CASE SUMMARY</th>
+          <th class="py-2 px-2">CATEGORY &amp; LEGAL SEC</th>
+          <th class="py-2 px-2">POLICE STATION</th>
+          <th class="py-2 px-2">ASSIGNED OFFICER</th>
+          <th class="py-2 px-2">STATUS</th>
+          <th class="py-2 pl-4 text-right">ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody id="fir-workspace-tbody" class="divide-y divide-hairline font-body text-body-md"></tbody>
+    </table>
+  </section>
+
+</div>
+<%- include('partials/footer') %>

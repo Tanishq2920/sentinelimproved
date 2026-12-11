@@ -1,0 +1,8 @@
+{
+  "name": "SentinelDB",
+  "description": "Forensic Crime Reporting & Management System built on a 9-table 3NF data model with SHA-256 evidence integrity, SLA breach monitoring, and live SQL console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

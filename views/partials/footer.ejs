@@ -1,0 +1,460 @@
+        </div>
+      </main>
+    </div>
+
+    <!-- Editorial Footer -->
+    <footer class="bg-surface-footer border-t border-hairline py-5">
+      <div class="max-w-[1600px] mx-auto px-4 lg:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="font-body text-[12px] text-ink-muted">
+          SentinelDB — Forensic Crime Reporting &amp; Management System · 3NF Relational Core &amp; Snapshot Engine
+        </p>
+        <div class="flex flex-wrap items-center gap-4 font-mono text-[11px] text-ink-muted">
+          <a href="/dashboard" class="hover:text-ink">Dashboard</a>
+          <a href="/reports" class="hover:text-ink">FIR Directory</a>
+          <a href="/evidence" class="hover:text-ink">Evidence</a>
+          <a href="/reports-center" class="hover:text-ink">Reports Center</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-20 right-5 z-[85] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ====================================================================== -->
+  <!-- Floating Intelligence Dock (AI Forensic Assistant + Document Intel)    -->
+  <!-- ====================================================================== -->
+  <div id="floating-intel-dock" class="fixed bottom-3 right-3 z-50 flex flex-col items-end gap-2 max-w-[calc(100vw-24px)]">
+
+    <!-- Expanded AI Forensic Assistant Workspace -->
+    <aside id="ai-assistant-widget" aria-label="AI Forensic Assistant" class="hidden ai-widget-panel w-[min(430px,calc(100vw-24px))] h-[min(560px,calc(100vh-88px))] rounded-2xl glass-panel border border-hairline cinema-shadow-deep flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-hairline bg-surface-card flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded bg-teal-container border border-teal-accent/40 text-teal-accent flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">neurology</span>
+          </span>
+          <div class="min-w-0">
+            <p class="font-mono text-[11px] font-semibold tracking-wider text-ink truncate">AI FORENSIC ASSISTANT</p>
+            <p id="ai-status-subtitle" class="font-mono text-[10px] text-ink-muted truncate">Advisory intelligence · Role-scoped context</p>
+          </div>
+        </div>
+        <button id="ai-widget-close-btn" type="button" title="Minimize AI Assistant" class="w-7 h-7 rounded bg-graphite-elevated text-ink-muted hover:text-ink border border-hairline flex items-center justify-center">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close_fullscreen</span>
+        </button>
+      </div>
+
+      <!-- Optional Context Selectors -->
+      <div class="px-3.5 py-2 border-b border-hairline bg-surface-well grid grid-cols-2 gap-2 shrink-0">
+        <select id="ai-context-fir" aria-label="Scope to FIR" class="rounded border border-hairline bg-graphite text-ink font-mono text-[10.5px] px-2 py-1">
+          <option value="">All Accessible Cases</option>
+        </select>
+        <select id="ai-context-doc" aria-label="Scope to Document" class="rounded border border-hairline bg-graphite text-ink font-mono text-[10.5px] px-2 py-1">
+          <option value="">No Specific Document</option>
+        </select>
+      </div>
+
+      <!-- Preset Forensic Prompt Chips -->
+      <div class="px-3.5 py-2 border-b border-hairline bg-surface-strip flex flex-wrap gap-1.5 shrink-0">
+        <button type="button" data-ai-prompt="Summarize all overdue SLA cases and top critical priorities in my scope." class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Overdue SLA brief</button>
+        <button type="button" data-ai-prompt="Which cases share similar IPC/BNS patterns or suspects?" class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Related case patterns</button>
+        <button type="button" data-ai-prompt="Summarize the selected FIR dossier, evidence integrity status, and recommended next investigative steps." class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Summarize active FIR</button>
+      </div>
+
+      <!-- Conversation Output -->
+      <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
+        <div class="rounded-lg border border-hairline bg-surface-card p-3 text-ink-muted leading-relaxed">
+          <p class="font-mono text-[10px] text-teal-accent uppercase mb-1">ADVISORY INTELLIGENCE READY</p>
+          Ask for FIR summaries, SLA breach triage, related-case comparisons, legal IPC/BNS lookups, or uploaded document Q&amp;A. Outputs cite real SentinelDB IDs and never replace legal verification.
+        </div>
+      </div>
+
+      <!-- Query Form -->
+      <form id="ai-assist-form" class="p-3 border-t border-hairline bg-graphite flex items-center gap-2 shrink-0">
+        <input id="ai-prompt-input" type="text" required placeholder="Ask forensic question..." class="flex-1 rounded-md border border-hairline bg-surface-well text-ink text-xs px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-accent">
+        <button id="ai-send-btn" type="submit" class="px-3.5 py-2 rounded-md bg-teal-600 hover:bg-teal-500 text-white font-label text-xs font-semibold shrink-0">Ask</button>
+      </form>
+    </aside>
+
+    <!-- Floating Document Intelligence Widget (Expanded) -->
+    <aside id="doc-intel-widget" aria-label="Document Intelligence Workspace" class="flex flex-col items-end">
+      <section id="doc-widget-expanded" class="hidden doc-widget-panel w-[min(440px,calc(100vw-24px))] h-[min(560px,calc(100vh-88px))] rounded-2xl glass-panel border border-hairline cinema-shadow-deep flex flex-col overflow-hidden mb-2">
+        <!-- Widget Header -->
+        <div class="px-4 py-3 border-b border-hairline bg-surface-card flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded bg-crimson-tint border border-crimson/40 text-accent-fg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">description</span>
+            </span>
+            <div class="min-w-0">
+              <p class="font-mono text-[11px] font-semibold tracking-wider text-ink truncate">DOCUMENT INTELLIGENCE</p>
+              <p id="doc-workspace-subtitle" class="font-mono text-[10px] text-ink-muted truncate">SHA-256 Sealed Forensic Archive</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="doc-widget-refresh-btn" type="button" title="Refresh Documents" class="w-7 h-7 rounded bg-graphite-elevated text-ink-muted hover:text-ink border border-hairline flex items-center justify-center">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span>
+            </button>
+            <button id="doc-widget-collapse-btn" type="button" title="Minimize Workspace" class="w-7 h-7 rounded bg-graphite-elevated text-ink-muted hover:text-ink border border-hairline flex items-center justify-center">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close_fullscreen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Workspace Tabs -->
+        <div class="grid grid-cols-4 border-b border-hairline bg-surface-well text-[11px] font-label shrink-0" role="tablist">
+          <button type="button" data-doc-tab="upload" class="doc-tab-btn py-2.5 px-1 border-b-2 border-crimson-bright text-ink font-semibold truncate">Upload</button>
+          <button type="button" data-doc-tab="documents" class="doc-tab-btn py-2.5 px-1 border-b-2 border-transparent text-ink-muted hover:text-ink truncate">My Docs</button>
+          <button type="button" data-doc-tab="analysis" class="doc-tab-btn py-2.5 px-1 border-b-2 border-transparent text-ink-muted hover:text-ink truncate">Analysis</button>
+          <button type="button" data-doc-tab="verify" class="doc-tab-btn py-2.5 px-1 border-b-2 border-transparent text-ink-muted hover:text-ink truncate">Verify SHA</button>
+        </div>
+
+        <!-- Tab Panels Container -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-3 text-[13px]">
+          <!-- TAB 1: UPLOAD -->
+          <div id="doc-panel-upload" class="space-y-3">
+            <div>
+              <label for="doc-upload-fir-select" class="block font-label text-[11px] text-ink-muted mb-1">Associate with FIR (Optional)</label>
+              <select id="doc-upload-fir-select" class="w-full rounded-md border border-hairline bg-surface-well text-ink font-mono text-[11px] px-2.5 py-2">
+                <option value="">-- Standalone Document (No FIR Linked) --</option>
+              </select>
+            </div>
+
+            <div id="doc-dropzone" class="rounded-xl border-2 border-dashed border-hairline bg-surface-well hover:border-crimson/70 transition-colors p-5 text-center space-y-2 cursor-pointer">
+              <span class="material-symbols-outlined text-3xl text-accent-fg" aria-hidden="true">cloud_upload</span>
+              <p class="font-title text-sm font-semibold text-ink">Drop forensic documents here</p>
+              <p class="font-mono text-[10.5px] text-ink-muted">PDF, DOC, DOCX, TXT, JPG, JPEG, PNG, WEBP · Max <span id="doc-max-mb-label">16</span> MB/file</p>
+              <div class="pt-1">
+                <button id="doc-browse-btn" type="button" class="px-3.5 py-1.5 rounded-md bg-crimson hover:bg-crimson-bright text-white font-label text-xs font-semibold transition-colors">Browse Files</button>
+              </div>
+              <input id="doc-file-input" type="file" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp" class="sr-only">
+            </div>
+
+            <div id="doc-upload-progress-wrap" class="hidden rounded-lg border border-hairline bg-surface-card p-3 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span id="doc-upload-progress-label" class="text-ink truncate">Uploading...</span>
+                <span id="doc-upload-progress-pct" class="text-accent-fg tabular-nums">0%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-code overflow-hidden">
+                <div id="doc-upload-progress-bar" class="h-full bg-crimson-bright transition-all duration-150" style="width: 0%;"></div>
+              </div>
+              <div class="flex justify-end">
+                <button id="doc-upload-cancel-btn" type="button" class="px-2.5 py-1 rounded border border-hairline text-[11px] font-label text-danger-fg hover:bg-crimson-tint">Cancel Upload</button>
+              </div>
+            </div>
+
+            <div id="doc-upload-feedback" class="hidden rounded-lg p-2.5 text-xs font-body border"></div>
+            <div id="doc-upload-staged" class="space-y-1.5"></div>
+          </div>
+
+          <!-- TAB 2: MY DOCUMENTS -->
+          <div id="doc-panel-documents" class="hidden space-y-3">
+            <div class="flex items-center gap-2">
+              <input id="doc-list-search" type="text" placeholder="Search filename, FIR #, category..." class="flex-1 rounded-md border border-hairline bg-surface-well text-ink text-xs px-2.5 py-1.5">
+            </div>
+            <div id="doc-list-container" class="space-y-2"></div>
+          </div>
+
+          <!-- TAB 3: DOCUMENT ANALYSIS -->
+          <div id="doc-panel-analysis" class="hidden space-y-3">
+            <div class="flex gap-2">
+              <select id="doc-analysis-select" class="flex-1 rounded-md border border-hairline bg-surface-well text-ink font-mono text-[11px] px-2 py-1.5">
+                <option value="">Select a document...</option>
+              </select>
+              <button id="doc-run-analysis-btn" type="button" class="px-3 py-1.5 rounded-md bg-crimson hover:bg-crimson-bright text-white font-label text-xs font-semibold shrink-0">Analyze</button>
+            </div>
+            <div id="doc-analysis-body" class="space-y-2.5 text-xs">
+              <div class="rounded-lg border border-hairline bg-surface-card p-4 text-center text-ink-muted">
+                Select a document above and click <strong>Analyze</strong> to extract text, metadata, entities, dates, and statutory references.
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: EVIDENCE VERIFICATION -->
+          <div id="doc-panel-verify" class="hidden space-y-3">
+            <div class="flex gap-2">
+              <select id="doc-verify-select" class="flex-1 rounded-md border border-hairline bg-surface-well text-ink font-mono text-[11px] px-2 py-1.5">
+                <option value="">Select a document...</option>
+              </select>
+              <button id="doc-run-verify-btn" type="button" class="px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-label text-xs font-semibold shrink-0">Verify SHA-256</button>
+            </div>
+            <div id="doc-verify-body" class="space-y-2.5 text-xs">
+              <div class="rounded-lg border border-hairline bg-surface-card p-4 text-center text-ink-muted">
+                Select a document and click <strong>Verify SHA-256</strong> to audit file integrity against its upload cryptographic digest.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Compact Dual Launcher Strip (Default Closed State) -->
+    <div id="doc-widget-collapsed" class="flex items-center gap-2">
+      <!-- AI Assistant Compact Pill Launcher -->
+      <button id="ai-widget-open-btn" type="button" title="Open AI Forensic Assistant" class="glass-panel border border-hairline hover:border-teal-accent/60 rounded-xl px-3 py-2 cinema-shadow flex items-center gap-2 transition-colors">
+        <span class="w-7 h-7 rounded-md bg-teal-container border border-teal-accent/40 text-teal-accent flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">neurology</span>
+        </span>
+        <span class="hidden sm:inline font-mono text-[10.5px] font-semibold tracking-wider text-ink">AI ASSIST</span>
+      </button>
+
+      <!-- Document Intelligence Compact Launcher Bar -->
+      <div class="glass-panel border border-hairline rounded-xl px-3 py-2 cinema-shadow flex items-center gap-2.5">
+        <button id="doc-widget-expand-main" type="button" class="flex items-center gap-2 text-left group">
+          <span class="relative w-7 h-7 rounded-md bg-crimson-tint border border-crimson/40 text-accent-fg flex items-center justify-center shrink-0 group-hover:bg-crimson/25 transition-colors">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">description</span>
+            <span id="doc-widget-notif-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-crimson-bright border border-graphite"></span>
+          </span>
+          <span class="doc-widget-label-wrap hidden sm:block">
+            <span class="block font-mono text-[10.5px] font-semibold tracking-wider text-ink">DOCUMENT INTELLIGENCE</span>
+            <span id="doc-widget-subcount" class="block font-mono text-[9.5px] text-ink-muted tabular-nums">Workspace ready</span>
+          </span>
+        </button>
+        <div class="flex items-center gap-1 pl-2 border-l border-hairline">
+          <button id="doc-widget-quick-upload" type="button" title="Upload Document" class="w-7 h-7 rounded bg-crimson text-white hover:bg-crimson-bright flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload_file</span>
+          </button>
+          <button id="doc-widget-expand-btn" type="button" title="Expand Workspace" class="w-7 h-7 rounded bg-graphite-elevated text-ink-muted hover:text-ink border border-hairline flex items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_full</span>
+          </button>
+          <button id="doc-widget-min-btn" type="button" title="Toggle Compact Mode" class="hidden sm:flex w-7 h-7 rounded bg-graphite-elevated text-ink-muted hover:text-ink border border-hairline items-center justify-center transition-colors">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">minimize</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Settings & Theme Preference Modal -->
+  <div id="user-settings-modal" class="hidden fixed inset-0 z-[78] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="user-settings-title">
+    <div class="bg-graphite rounded-xl border border-hairline p-6 max-w-lg w-full cinema-shadow-deep space-y-5">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-hairline">
+        <div>
+          <p class="font-mono text-[11px] text-teal-accent uppercase">INTERFACE PREFERENCES &amp; PROFILE</p>
+          <h3 id="user-settings-title" class="font-headline text-headline-md text-ink">User Settings</h3>
+        </div>
+        <button id="close-user-settings-modal" type="button" aria-label="Close User Settings" class="w-8 h-8 rounded bg-graphite-elevated border border-hairline text-ink-muted hover:text-ink flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="rounded-lg border border-hairline bg-surface-well p-3.5 text-xs space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-title font-semibold text-ink">
+            <%= typeof current_user !== 'undefined' && current_user ? current_user.full_name : 'Authenticated Operator' %>
+          </span>
+          <span class="px-2 py-0.5 rounded bg-teal-container text-on-teal-container font-mono text-[10.5px] uppercase">
+            <%= typeof current_user !== 'undefined' && current_user ? current_user.role : 'user' %>
+          </span>
+        </div>
+        <p class="font-mono text-[11px] text-ink-muted">
+          <%= typeof current_user !== 'undefined' && current_user ? current_user.email : '' %>
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-label text-xs font-semibold text-ink">Application Theme</p>
+          <span id="settings-active-theme-badge" class="px-2 py-0.5 rounded bg-graphite-elevated border border-hairline font-mono text-[10px] text-ink-muted">SYSTEM</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 text-xs" role="group" aria-label="Choose Theme Mode">
+          <button type="button" data-theme-choice="light" class="text-left p-3 rounded-lg border border-hairline bg-surface-well hover:border-crimson/60 transition-colors space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-[18px] text-amber-accent" aria-hidden="true">light_mode</span>
+              <span data-theme-check class="hidden material-symbols-outlined text-[15px] text-accent-fg" aria-hidden="true">check_circle</span>
+            </div>
+            <p class="font-label font-semibold text-ink">Light</p>
+            <p class="text-[10.5px] text-ink-muted">Crisp slate &amp; white</p>
+          </button>
+          <button type="button" data-theme-choice="dark" class="text-left p-3 rounded-lg border border-hairline bg-surface-well hover:border-crimson/60 transition-colors space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-[18px] text-teal-accent" aria-hidden="true">dark_mode</span>
+              <span data-theme-check class="hidden material-symbols-outlined text-[15px] text-accent-fg" aria-hidden="true">check_circle</span>
+            </div>
+            <p class="font-label font-semibold text-ink">Dark</p>
+            <p class="text-[10.5px] text-ink-muted">Charcoal forensic</p>
+          </button>
+          <button type="button" data-theme-choice="system" class="text-left p-3 rounded-lg border border-hairline bg-surface-well hover:border-crimson/60 transition-colors space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-[18px] text-ink-muted" aria-hidden="true">desktop_windows</span>
+              <span data-theme-check class="hidden material-symbols-outlined text-[15px] text-accent-fg" aria-hidden="true">check_circle</span>
+            </div>
+            <p class="font-label font-semibold text-ink">System</p>
+            <p class="text-[10.5px] text-ink-muted">Follow OS theme</p>
+          </button>
+        </div>
+        <p class="text-[11px] text-ink-muted">
+          Saved automatically in browser storage and synced live across all dashboards, tables, maps, charts, and floating workspaces.
+        </p>
+      </div>
+
+      <div class="pt-3 border-t border-hairline flex justify-end">
+        <button id="close-user-settings-footer" type="button" class="px-4 py-1.5 rounded-md bg-crimson hover:bg-crimson-bright text-white font-label text-xs font-semibold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Preview / Metadata Modal -->
+  <div id="doc-preview-modal" class="hidden fixed inset-0 z-[75] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="doc-preview-title">
+    <div class="bg-graphite rounded-xl border border-hairline p-5 max-w-3xl w-full max-h-[90vh] flex flex-col cinema-shadow-deep space-y-3">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="min-w-0">
+          <p id="doc-preview-meta" class="font-mono text-[11px] text-teal-accent truncate"></p>
+          <h3 id="doc-preview-title" class="font-headline text-xl text-ink truncate">Document Preview</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="doc-preview-download" href="#" class="px-3 py-1.5 rounded bg-crimson text-white font-label text-xs">Download</a>
+          <button id="close-doc-preview" type="button" class="w-8 h-8 rounded bg-graphite-elevated border border-hairline text-ink flex items-center justify-center hover:text-ink">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+      </div>
+      <div id="doc-preview-body" class="flex-1 overflow-y-auto rounded-lg border border-hairline bg-surface-code p-3"></div>
+    </div>
+  </div>
+
+  <!-- Shared FIR Dossier Modal -->
+  <div id="dossier-modal" class="hidden fixed inset-0 z-[65] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dossier-modal-title">
+    <div class="bg-graphite rounded-xl border border-hairline p-6 max-w-4xl w-full max-h-[92vh] flex flex-col cinema-shadow-deep">
+      <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-hairline">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <p id="dossier-modal-fir" class="font-mono text-mono-sm text-teal-accent">FIR-2026-0101</p>
+            <span id="dossier-modal-status-badge" class="px-2 py-0.5 rounded bg-teal-container text-on-teal-container font-label text-label-sm">Status</span>
+            <span id="dossier-modal-sla-badge" class="px-2 py-0.5 rounded bg-light-error-container text-light-on-error-container font-mono text-mono-sm">SLA</span>
+          </div>
+          <h3 id="dossier-modal-title" class="font-headline text-headline-md text-ink mt-1">Case Dossier</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="dossier-print-link" href="#" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-hairline bg-graphite-elevated text-ink font-label text-label-sm hover:bg-graphite-hover">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">print</span>
+            <span>Printable FIR</span>
+          </a>
+          <button id="close-dossier-modal" type="button" aria-label="Close dossier modal" class="w-9 h-9 rounded bg-graphite-elevated border border-hairline text-ink flex items-center justify-center hover:bg-graphite-hover">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 py-3 border-b border-hairline">
+        <button type="button" data-dossier-tab="overview" class="dossier-tab-btn px-3 py-1.5 rounded bg-crimson text-white font-label text-label-sm">Overview &amp; Actions</button>
+        <button type="button" data-dossier-tab="evidence" class="dossier-tab-btn px-3 py-1.5 rounded bg-graphite-elevated text-ink-muted font-label text-label-sm">Evidence &amp; Documents</button>
+        <button type="button" data-dossier-tab="persons" class="dossier-tab-btn px-3 py-1.5 rounded bg-graphite-elevated text-ink-muted font-label text-label-sm">Suspects &amp; Witnesses</button>
+        <button type="button" data-dossier-tab="logs" class="dossier-tab-btn px-3 py-1.5 rounded bg-graphite-elevated text-ink-muted font-label text-label-sm">Audit &amp; Custody Logs</button>
+      </div>
+
+      <div id="dossier-modal-body" class="flex-1 overflow-y-auto py-4 space-y-4 font-body text-body-md"></div>
+
+      <div class="pt-4 border-t border-hairline flex justify-end gap-2">
+        <button id="close-dossier-footer" type="button" class="px-5 py-1.5 rounded bg-graphite-elevated border border-hairline text-ink font-label text-label-lg hover:bg-graphite-hover">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authorized Edit FIR Modal -->
+  <div id="edit-fir-modal" class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-fir-modal-title">
+    <div class="bg-graphite rounded-xl border border-hairline p-6 max-w-2xl w-full max-h-[92vh] flex flex-col cinema-shadow-deep">
+      <div class="flex items-center justify-between pb-3 border-b border-hairline">
+        <div>
+          <p id="edit-fir-modal-sub" class="font-mono text-[11px] text-teal-accent">AUTHORIZED RECORD UPDATE</p>
+          <h3 id="edit-fir-modal-title" class="font-headline text-headline-md text-ink">Edit FIR Record</h3>
+        </div>
+        <button id="close-edit-fir-modal" type="button" class="w-8 h-8 rounded bg-graphite-elevated border border-hairline text-ink flex items-center justify-center hover:bg-graphite-hover">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <form id="edit-fir-form" class="flex-1 overflow-y-auto py-4 space-y-3 text-xs">
+        <input id="edit-fir-id" type="hidden">
+        <div>
+          <label for="edit-fir-title" class="block font-label text-[11px] text-ink-muted mb-1">Incident Title</label>
+          <input id="edit-fir-title" type="text" required class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2">
+        </div>
+        <div>
+          <label for="edit-fir-desc" class="block font-label text-[11px] text-ink-muted mb-1">Incident Narrative</label>
+          <textarea id="edit-fir-desc" rows="3" required class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-fir-category" class="block font-label text-[11px] text-ink-muted mb-1">Category</label>
+            <select id="edit-fir-category" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2"></select>
+          </div>
+          <div>
+            <label for="edit-fir-station" class="block font-label text-[11px] text-ink-muted mb-1">Police Station</label>
+            <select id="edit-fir-station" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-fir-address" class="block font-label text-[11px] text-ink-muted mb-1">Location Address</label>
+            <input id="edit-fir-address" type="text" required class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2">
+          </div>
+          <div>
+            <label for="edit-fir-date" class="block font-label text-[11px] text-ink-muted mb-1">Incident Timestamp</label>
+            <input id="edit-fir-date" type="text" class="w-full rounded border border-hairline bg-surface-well text-ink font-mono px-3 py-2">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="edit-fir-lat" class="block font-label text-[11px] text-ink-muted mb-1">Latitude</label>
+            <input id="edit-fir-lat" type="number" step="any" class="w-full rounded border border-hairline bg-surface-well text-ink font-mono px-3 py-2">
+          </div>
+          <div>
+            <label for="edit-fir-lng" class="block font-label text-[11px] text-ink-muted mb-1">Longitude</label>
+            <input id="edit-fir-lng" type="number" step="any" class="w-full rounded border border-hairline bg-surface-well text-ink font-mono px-3 py-2">
+          </div>
+        </div>
+        <div class="pt-3 border-t border-hairline flex justify-end gap-2">
+          <button type="button" id="cancel-edit-fir-modal" class="px-4 py-1.5 rounded border border-hairline font-label text-ink-muted hover:text-ink">Cancel</button>
+          <button type="submit" class="px-5 py-1.5 rounded bg-crimson hover:bg-crimson-bright text-white font-label font-semibold">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Dynamic CRUD Row Add / Edit Modal -->
+  <div id="crud-row-modal" class="hidden fixed inset-0 z-[65] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="crud-modal-title">
+    <div class="bg-graphite rounded-xl border border-hairline p-6 max-w-2xl w-full max-h-[90vh] flex flex-col cinema-shadow-deep">
+      <div class="flex items-center justify-between pb-4 border-b border-hairline">
+        <div>
+          <p id="crud-modal-subtitle" class="font-mono text-mono-sm text-accent-fg">TABLE CRUD</p>
+          <h3 id="crud-modal-title" class="font-headline text-headline-md text-ink">Edit Row</h3>
+        </div>
+        <button id="close-crud-modal" type="button" aria-label="Close CRUD modal" class="w-9 h-9 rounded bg-graphite-elevated border border-hairline text-ink flex items-center justify-center hover:bg-graphite-hover">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="crud-row-form" class="flex-1 overflow-y-auto py-4 space-y-4">
+        <div id="crud-form-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div class="pt-4 border-t border-hairline flex justify-end gap-2">
+          <button type="button" id="cancel-crud-modal" class="px-4 py-1.5 rounded border border-hairline font-label text-label-lg text-ink-muted hover:text-ink">Cancel</button>
+          <button type="submit" id="save-crud-modal" class="px-5 py-1.5 rounded bg-crimson text-white font-label text-label-lg hover:bg-crimson-bright">Commit to Store</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Image Evidence Lightbox Modal -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[75] bg-black/80 flex items-center justify-center p-6" role="dialog" aria-modal="true">
+    <div class="bg-graphite border border-hairline rounded-xl max-w-4xl w-full p-5 space-y-4 cinema-shadow-deep">
+      <div class="flex items-center justify-between">
+        <div>
+          <p id="lightbox-meta" class="font-mono text-mono-sm text-teal-accent"></p>
+          <h4 id="lightbox-title" class="font-headline text-title-lg text-ink"></h4>
+        </div>
+        <button id="close-lightbox-btn" type="button" class="w-9 h-9 rounded bg-graphite-elevated border border-hairline text-ink flex items-center justify-center hover:bg-graphite-hover">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="bg-surface-code rounded-lg flex items-center justify-center overflow-hidden max-h-[65vh] border border-hairline">
+        <img id="lightbox-img" src="" alt="Forensic evidence preview" class="max-h-[65vh] object-contain">
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p id="lightbox-hash" class="font-mono text-mono-sm text-ink-muted break-all"></p>
+        <span class="px-3 py-1 rounded bg-emerald-container text-on-emerald-container font-label text-label-sm">Verified Integrity Hash</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/modules_extra.js"></script>
+</body>
+</html>

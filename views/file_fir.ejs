@@ -1,0 +1,156 @@
+<%- include('partials/header', { active_page, pageTitle: 'File New FIR / Report Crime — SentinelDB' }) %>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+  <!-- Left: Full-Page FIR Intake Form with Map Picker, Duplicate Warning, Persons & Multi-File Evidence -->
+  <section class="lg:col-span-8 bg-graphite rounded-xl border border-hairline p-6 cinema-shadow space-y-5">
+    <div class="border-b border-hairline pb-4">
+      <p class="font-mono text-[11px] text-teal-accent mb-1 uppercase">CITIZEN &amp; OFFICER INTAKE</p>
+      <h1 class="font-headline text-headline-lg text-ink">File New Crime Report / FIR</h1>
+      <p class="font-body text-body-md text-ink-muted mt-1">
+        Generates a unique <span class="font-mono text-ink font-semibold">FIR-2026-XXXX</span> identifier, matches the nearest jurisdiction station by coordinates, screens for duplicate filings, and seals multi-file evidence with SHA-256.
+      </p>
+    </div>
+
+    <!-- Duplicate / Similar FIR Warning Alert -->
+    <div id="fir-duplicate-alert" class="hidden rounded-xl border border-amber-accent/40 bg-amber-container p-4 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-warning-fg font-title text-xs font-semibold">
+          <span class="material-symbols-outlined text-[18px] text-amber-accent" aria-hidden="true">content_copy</span>
+          <span>Potential Duplicate / Similar Active FIRs Detected</span>
+        </div>
+        <button id="dismiss-dup-alert" type="button" class="text-[11px] font-mono text-warning-fg hover:underline">Dismiss</button>
+      </div>
+      <div id="fir-duplicate-list" class="space-y-1.5 text-xs"></div>
+    </div>
+
+    <form id="page-file-fir-form" class="space-y-4" enctype="multipart/form-data">
+      <div>
+        <label for="new-fir-title" class="block font-label text-[11px] text-ink-muted mb-1 uppercase tracking-wider">Incident Title *</label>
+        <input id="new-fir-title" name="title" type="text" required placeholder="e.g., Unauthorized Wire Transfer at Downtown Branch" class="w-full rounded-md border border-hairline bg-surface-well px-3.5 py-2 font-body text-body-md text-ink">
+      </div>
+
+      <div>
+        <label for="new-fir-description" class="block font-label text-[11px] text-ink-muted mb-1 uppercase tracking-wider">Detailed Incident Narrative *</label>
+        <textarea id="new-fir-description" name="description" rows="4" required placeholder="Describe what happened, suspect descriptions, vehicles, losses, and sequence of events..." class="w-full rounded-md border border-hairline bg-surface-well px-3.5 py-2 font-body text-body-md text-ink"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="new-fir-category" class="block font-label text-[11px] text-ink-muted mb-1 uppercase tracking-wider">Crime Category &amp; IPC/BNS Section *</label>
+          <select id="new-fir-category" name="category_id" class="w-full rounded-md border border-hairline bg-surface-well px-3.5 py-2 font-body text-body-md text-ink"></select>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="new-fir-station" class="block font-label text-[11px] text-ink-muted uppercase tracking-wider">Jurisdiction Police Station *</label>
+            <button id="recommend-station-btn" type="button" class="font-mono text-[10.5px] text-teal-accent hover:underline">Auto-Match Nearest</button>
+          </div>
+          <select id="new-fir-station" name="station_id" class="w-full rounded-md border border-hairline bg-surface-well px-3.5 py-2 font-body text-body-md text-ink"></select>
+          <p id="recommend-station-note" class="hidden font-mono text-[10.5px] text-teal-accent mt-1"></p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="new-fir-date" class="block font-label text-[11px] text-ink-muted mb-1 uppercase tracking-wider">Incident Date &amp; Time</label>
+          <input id="new-fir-date" name="incident_date" type="datetime-local" class="w-full rounded-md border border-hairline bg-surface-well px-3.5 py-2 font-mono text-mono-sm text-ink">
+        </div>
+        <div>
+          <label for="new-fir-address" class="block font-label text-[11px] text-ink-muted mb-1 uppercase tracking-wider">Incident Location Address *</label>
+          <input id="new-fir-address" name="location_address" type="text" required placeholder="Street, landmark, sector..." class="w-full rounded-md border border-hairline bg-surface-well px-3.5 py-2 font-body text-body-md text-ink">
+        </div>
+      </div>
+
+      <!-- Geographical Coordinate Picker -->
+      <div class="p-4 rounded-xl bg-surface-well border border-hairline space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-label text-xs font-semibold text-ink">Incident Geographical Coordinates (Click Map to Pin)</p>
+            <p class="font-mono text-[10.5px] text-ink-muted">Used for Crime Map plotting &amp; automatic precinct jurisdiction distance matching.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="new-fir-lat" name="latitude" type="number" step="any" value="19.0760" aria-label="Latitude" class="w-28 rounded border border-hairline bg-graphite px-2 py-1 font-mono text-[11px] text-ink">
+            <input id="new-fir-lng" name="longitude" type="number" step="any" value="72.8777" aria-label="Longitude" class="w-28 rounded border border-hairline bg-graphite px-2 py-1 font-mono text-[11px] text-ink">
+          </div>
+        </div>
+        <div id="intake-coord-map" class="w-full h-56 rounded-lg border border-hairline overflow-hidden relative bg-surface-code"></div>
+      </div>
+
+      <div id="new-fir-officer-row" class="hidden">
+        <label for="new-fir-officer" class="block font-label text-[11px] text-ink-muted mb-1 uppercase tracking-wider">Assign Investigating Officer Immediately (Officer/Admin Only)</label>
+        <select id="new-fir-officer" name="assigned_officer_id" class="w-full rounded-md border border-hairline bg-surface-well px-3.5 py-2 font-body text-body-md text-ink"></select>
+      </div>
+
+      <!-- Optional Initial Suspects / Witnesses / Victims -->
+      <div class="p-4 rounded-xl bg-surface-well border border-hairline space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="font-label text-xs font-semibold text-ink">Initial Suspects, Witnesses or Victims (Optional)</p>
+            <p class="font-mono text-[10.5px] text-ink-muted">Inserts directly into <span class="text-ink font-semibold">suspects_and_witnesses</span> upon registration.</p>
+          </div>
+          <button id="add-intake-person-btn" type="button" class="px-3 py-1 rounded border border-hairline bg-graphite text-xs font-label text-ink hover:border-teal-accent/60">+ Add Person</button>
+        </div>
+        <div id="intake-persons-container" class="space-y-2"></div>
+        <input id="new-fir-persons-json" name="persons_json" type="hidden" value="[]">
+      </div>
+
+      <!-- Multi-File Drag & Drop Evidence Upload Zone -->
+      <div class="p-4 rounded-xl bg-surface-well border border-hairline space-y-3">
+        <p class="font-label text-xs font-semibold text-ink">Initial Proof / Multi-File Evidence Attachment (Optional)</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <select id="new-fir-ev-type" name="evidence_type" class="rounded-md border border-hairline bg-graphite px-3 py-1.5 font-body text-body-md text-ink">
+            <option value="Crime Scene Photo">Crime Scene Photo</option>
+            <option value="CCTV Footage">CCTV Footage</option>
+            <option value="Document">Document</option>
+            <option value="Forensic Report">Forensic Report</option>
+            <option value="Witness Statement">Witness Statement</option>
+          </select>
+          <input id="new-fir-ev-title" name="evidence_title" type="text" placeholder="Evidence batch title..." class="rounded-md border border-hairline bg-graphite px-3 py-1.5 font-body text-body-md text-ink">
+        </div>
+        <label id="fir-dropzone" for="new-fir-ev-file" class="flex flex-col items-center justify-center p-6 rounded-lg border-2 border-dashed border-hairline bg-graphite hover:border-crimson-bright cursor-pointer transition-colors text-center">
+          <span class="material-symbols-outlined text-3xl text-accent-fg mb-1" aria-hidden="true">cloud_upload</span>
+          <span id="fir-dropzone-label" class="font-body text-body-md text-ink font-semibold">Drag &amp; drop photos, documents or PDFs here, or click to browse</span>
+          <span class="font-mono text-[11px] text-ink-muted mt-1">Allowed: .jpg, .jpeg, .png, .webp, .pdf, .txt, .doc, .docx · Multi-file supported · SHA-256 sealed</span>
+          <input id="new-fir-ev-file" name="evidence_files" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,.doc,.docx" class="sr-only">
+        </label>
+        <div id="fir-staged-files" class="space-y-1"></div>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-body-md text-ink-muted cursor-pointer">
+        <input id="new-fir-anon" name="is_anonymous" type="checkbox" value="1" class="rounded border-hairline bg-surface-well text-crimson-bright">
+        <span>File anonymously (redact reporter name &amp; email in summary views)</span>
+      </label>
+
+      <div class="pt-2 flex flex-wrap justify-end gap-2">
+        <a href="/reports" class="px-4 py-2 rounded-md border border-hairline font-label text-xs font-semibold text-ink-muted hover:text-ink">Cancel</a>
+        <button type="submit" class="px-6 py-2 rounded-md bg-crimson hover:bg-crimson-bright text-white font-label text-xs font-semibold cinema-shadow">Submit Official FIR</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Right: Confirmation Receipt & Citizen Filing Guide -->
+  <aside class="lg:col-span-4 space-y-4">
+    <div id="filed-fir-receipt" class="hidden bg-emerald-container rounded-xl border border-emerald-accent/40 p-5 space-y-2 cinema-shadow">
+      <div class="flex items-center gap-2 text-on-emerald-container">
+        <span class="material-symbols-outlined">verified</span>
+        <span class="font-label text-sm font-semibold">FIR Registered Successfully</span>
+      </div>
+      <p id="receipt-fir-number" class="font-headline text-headline-md text-ink">FIR-2026-XXXX</p>
+      <p id="receipt-fir-title" class="font-body text-body-md text-ink"></p>
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button id="receipt-inspect-btn" type="button" class="px-3.5 py-1.5 rounded bg-crimson text-white font-label text-xs font-semibold">Open Dossier</button>
+        <a id="receipt-print-link" href="#" target="_blank" class="px-3.5 py-1.5 rounded border border-hairline bg-graphite text-ink font-label text-xs font-semibold">Print Official FIR</a>
+      </div>
+    </div>
+
+    <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <h2 class="font-title text-title-lg text-ink">3NF Automated Intake Pipeline</h2>
+      <ul class="space-y-2.5 text-body-md text-ink-muted">
+        <li class="flex items-start gap-2"><span class="font-mono text-accent-fg">1.</span><span>Assigns nearest station jurisdiction via Haversine spatial matching &amp; checks for similar active FIRs.</span></li>
+        <li class="flex items-start gap-2"><span class="font-mono text-accent-fg">2.</span><span>Creates row in <span class="font-mono text-ink font-semibold">crime_reports</span> with unique <span class="font-mono">FIR-2026-XXXX</span> and priority weighting.</span></li>
+        <li class="flex items-start gap-2"><span class="font-mono text-accent-fg">3.</span><span>Seals multi-file attachments with cryptographic SHA-256 digests and fires <span class="font-mono text-ink font-semibold">trg_evidence_custody_init</span>.</span></li>
+      </ul>
+    </div>
+  </aside>
+
+</div>
+<%- include('partials/footer') %>

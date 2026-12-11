@@ -1,0 +1,65 @@
+<%- include('partials/header', { active_page, pageTitle: 'Editable SQL Database Manager (3NF Tables) — SentinelDB' }) %>
+<div class="space-y-gutter-lg">
+
+  <!-- Header Banner -->
+  <section class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2 py-0.5 rounded bg-teal-container text-on-teal-container font-mono text-[11px]">3NF RELATIONAL CORE + DOCUMENTS</span>
+        <span class="font-mono text-[11px] text-ink-muted">Triggers, Foreign Key Constraints &amp; Persistent Snapshot Active</span>
+      </div>
+      <h1 class="font-headline text-headline-lg text-ink">Editable SQL Database Manager</h1>
+      <p class="font-body text-body-md text-ink-muted mt-1">
+        View, search, sort, paginate, insert, edit, and delete rows across all 9 normalized 3NF tables and the integrated <span class="font-mono text-ink">documents</span> table with full audit logging.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+      <select id="crud-table-select" aria-label="Select SQL table" class="rounded-md border border-hairline bg-surface-well text-ink font-mono text-xs px-3 py-2"></select>
+      <button id="crud-add-row-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-crimson hover:bg-crimson-bright text-white font-label text-xs font-semibold">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+        <span>Add New Row</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Table Tabs + Full-Width Data Grid -->
+  <section class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-4">
+    <div id="crud-table-tabs" class="flex flex-wrap gap-1.5"></div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-hairline">
+      <input id="crud-search-input" type="text" placeholder="Search rows in active table..." class="w-full sm:max-w-sm rounded-md border border-hairline bg-surface-well text-ink px-3 py-1.5 font-body text-body-md">
+      <div class="flex flex-wrap items-center gap-3">
+        <span id="crud-row-summary" class="font-mono text-[11px] text-ink-muted">Loading table...</span>
+        <button id="crud-refresh-btn" type="button" class="px-3 py-1.5 rounded-md border border-hairline bg-graphite-elevated font-label text-xs text-ink hover:bg-graphite-hover">Refresh Grid</button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto border border-hairline rounded-lg bg-surface-well">
+      <table class="sentinel-table w-full text-left border-collapse text-xs">
+        <thead id="crud-grid-thead" class="bg-graphite-elevated font-mono text-ink-muted border-b border-hairline"></thead>
+        <tbody id="crud-grid-tbody" class="divide-y divide-hairline font-body text-ink"></tbody>
+      </table>
+    </div>
+
+    <!-- Pagination & Sorting Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs font-mono text-ink-muted">
+      <div class="flex items-center gap-2">
+        <span id="crud-sort-indicator">Sort: Default PK Order</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="crud-page-size" class="text-[11px]">Rows/page:</label>
+        <select id="crud-page-size" class="rounded border border-hairline bg-surface-well text-ink px-2 py-1 text-[11px]">
+          <option value="10">10</option>
+          <option value="25" selected>25</option>
+          <option value="50">50</option>
+          <option value="100">All (100)</option>
+        </select>
+        <button id="crud-prev-page" type="button" class="px-2.5 py-1 rounded border border-hairline bg-surface-well text-ink hover:bg-graphite-hover disabled:opacity-40">Prev</button>
+        <span id="crud-page-label" class="tabular-nums text-ink">Page 1</span>
+        <button id="crud-next-page" type="button" class="px-2.5 py-1 rounded border border-hairline bg-surface-well text-ink hover:bg-graphite-hover disabled:opacity-40">Next</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+<%- include('partials/footer') %>

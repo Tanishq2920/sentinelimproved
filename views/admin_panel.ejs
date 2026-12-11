@@ -1,0 +1,165 @@
+<%- include('partials/header', { active_page, pageTitle: 'Admin Control Panel & System Backups — SentinelDB' }) %>
+<div class="space-y-gutter-lg">
+
+  <!-- Header -->
+  <section class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <p class="font-mono text-[11px] text-accent-fg mb-1 uppercase">COMMAND ADMINISTRATION · SECURITY · ATOMIC SNAPSHOTS</p>
+      <h1 class="font-headline text-headline-lg text-ink">Administration &amp; Security Control Panel</h1>
+      <p class="font-body text-body-md text-ink-muted mt-1">
+        Verify accounts, enforce role permissions, monitor failed logins &amp; audit events, adjust system policies, and manage database snapshots.
+      </p>
+    </div>
+    <button id="adm-refresh-btn" type="button" class="px-4 py-2 rounded-md bg-graphite-elevated border border-hairline text-ink font-label text-xs font-semibold hover:bg-graphite-hover shrink-0">Refresh Admin View</button>
+  </section>
+
+  <!-- Sub-tabs -->
+  <div class="flex flex-wrap gap-1.5 border-b border-hairline pb-3">
+    <button type="button" data-adm-tab="users" class="adm-tab-btn px-3.5 py-2 rounded-md bg-crimson text-white font-label text-xs font-semibold">Users &amp; Permissions</button>
+    <button type="button" data-adm-tab="security" class="adm-tab-btn px-3.5 py-2 rounded-md bg-graphite border border-hairline text-ink-muted hover:text-ink font-label text-xs font-semibold">Activity &amp; Security</button>
+    <button type="button" data-adm-tab="settings" class="adm-tab-btn px-3.5 py-2 rounded-md bg-graphite border border-hairline text-ink-muted hover:text-ink font-label text-xs font-semibold">Settings &amp; Backups</button>
+  </div>
+
+  <!-- TAB 1: USERS & PERMISSIONS -->
+  <section id="adm-panel-users" class="space-y-5">
+    <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow overflow-x-auto">
+      <h2 class="font-title text-title-lg text-ink pb-3 border-b border-hairline mb-3">Registered Accounts &amp; Verification Gates</h2>
+      <table class="sentinel-table w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-hairline font-mono text-[11px] text-ink-muted">
+            <th class="py-2 pr-3">ID &amp; USER</th>
+            <th class="py-2 px-2">EMAIL</th>
+            <th class="py-2 px-2">ROLE</th>
+            <th class="py-2 px-2">VERIFIED</th>
+            <th class="py-2 px-2">CREATED</th>
+            <th class="py-2 pl-2 text-right">CONTROLS</th>
+          </tr>
+        </thead>
+        <tbody id="adm-users-tbody" class="divide-y divide-hairline"></tbody>
+      </table>
+    </div>
+
+    <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <h2 class="font-title text-title-lg text-ink border-b border-hairline pb-2">Role-Based Access Control (RBAC) Matrix</h2>
+      <div class="overflow-x-auto">
+        <table class="sentinel-table w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-hairline font-mono text-[11px] text-ink-muted">
+              <th class="py-2 pr-4">MODULE / CAPABILITY</th>
+              <th class="py-2 px-3">ADMIN</th>
+              <th class="py-2 px-3">OFFICER</th>
+              <th class="py-2 px-3">CITIZEN</th>
+            </tr>
+          </thead>
+          <tbody id="adm-rbac-tbody" class="divide-y divide-hairline"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SECURITY MONITOR & AUDIT ACTIVITY -->
+  <section id="adm-panel-security" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div class="lg:col-span-5 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <div class="flex items-center justify-between border-b border-hairline pb-2">
+        <h2 class="font-title text-title-lg text-ink">Failed Login &amp; Rate-Limit Events</h2>
+        <span id="adm-failed-count" class="px-2 py-0.5 rounded bg-crimson-tint text-danger-fg font-mono text-[11px]">0</span>
+      </div>
+      <div id="adm-failed-logins-list" class="divide-y divide-hairline max-h-96 overflow-y-auto text-xs"></div>
+    </div>
+
+    <div class="lg:col-span-7 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <h2 class="font-title text-title-lg text-ink border-b border-hairline pb-2">Recent Administrative &amp; Operational Audit Trail</h2>
+      <div id="adm-audit-log-list" class="divide-y divide-hairline max-h-96 overflow-y-auto text-xs"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SETTINGS & BACKUP / RESTORE -->
+  <section id="adm-panel-settings" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <div class="lg:col-span-12 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-2">
+        <div>
+          <p class="font-mono text-[10px] text-teal-accent uppercase">WORKSTATION DISPLAY PREFERENCE</p>
+          <h2 class="font-title text-title-lg text-ink">Interface Theme &amp; Appearance</h2>
+        </div>
+        <span class="font-mono text-[11px] text-ink-muted">Persists across sessions in browser storage</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button type="button" data-theme-choice="light" class="text-left p-3.5 rounded-lg border border-hairline bg-surface-well hover:bg-graphite-hover transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="inline-flex items-center gap-2 font-label text-xs font-semibold text-ink">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
+              Light Mode
+            </span>
+            <span data-theme-check class="hidden px-1.5 py-0.5 rounded bg-crimson text-white font-mono text-[9.5px]">ACTIVE</span>
+          </div>
+          <p class="text-[11px] text-ink-muted">Clean white surfaces, #F5F6F8 canvas &amp; crisp high contrast.</p>
+        </button>
+        <button type="button" data-theme-choice="dark" class="text-left p-3.5 rounded-lg border border-hairline bg-surface-well hover:bg-graphite-hover transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="inline-flex items-center gap-2 font-label text-xs font-semibold text-ink">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>
+              Dark Mode
+            </span>
+            <span data-theme-check class="hidden px-1.5 py-0.5 rounded bg-crimson text-white font-mono text-[9.5px]">ACTIVE</span>
+          </div>
+          <p class="text-[11px] text-ink-muted">Forensic #0B0D10 charcoal grid with obsidian glass panels.</p>
+        </button>
+        <button type="button" data-theme-choice="system" class="text-left p-3.5 rounded-lg border border-hairline bg-surface-well hover:bg-graphite-hover transition-colors">
+          <div class="flex items-center justify-between mb-1">
+            <span class="inline-flex items-center gap-2 font-label text-xs font-semibold text-ink">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">contrast</span>
+              System Default
+            </span>
+            <span data-theme-check class="hidden px-1.5 py-0.5 rounded bg-crimson text-white font-mono text-[9.5px]">ACTIVE</span>
+          </div>
+          <p class="text-[11px] text-ink-muted">Follows your OS light or dark mode automatically.</p>
+        </button>
+      </div>
+    </div>
+
+    <form id="adm-settings-form" class="lg:col-span-6 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-4">
+      <h2 class="font-title text-title-lg text-ink border-b border-hairline pb-2">System Configuration Policies</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label for="set-max-upload" class="block font-label text-[11px] text-ink-muted mb-1">Max Upload Size (MB)</label>
+          <input id="set-max-upload" type="number" min="1" max="64" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2 font-mono">
+        </div>
+        <div>
+          <label for="set-sla-warn-pct" class="block font-label text-[11px] text-ink-muted mb-1">SLA Warning Threshold (%)</label>
+          <input id="set-sla-warn-pct" type="number" min="25" max="95" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2 font-mono">
+        </div>
+        <div>
+          <label for="set-dup-threshold" class="block font-label text-[11px] text-ink-muted mb-1">Duplicate Match Sensitivity (0.15 - 0.90)</label>
+          <input id="set-dup-threshold" type="number" step="0.05" min="0.15" max="0.9" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2 font-mono">
+        </div>
+        <div class="flex items-end">
+          <label class="w-full flex items-center gap-2.5 rounded border border-hairline bg-surface-well px-3 py-2 cursor-pointer">
+            <input id="set-allow-anon" type="checkbox" class="rounded border-hairline bg-graphite text-crimson">
+            <span class="font-label text-[11px] text-ink">Allow Anonymous Citizen FIRs</span>
+          </label>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="submit" class="px-5 py-2 rounded-md bg-crimson hover:bg-crimson-bright text-white font-label text-xs font-semibold">Save Policy Settings</button>
+      </div>
+    </form>
+
+    <div class="lg:col-span-6 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-4">
+      <h2 class="font-title text-title-lg text-ink border-b border-hairline pb-2">Database Backup, Restore &amp; Recovery</h2>
+      <div id="adm-persistence-info" class="p-3 rounded-lg bg-surface-well border border-hairline font-mono text-[11px] text-ink-muted space-y-1"></div>
+      <div class="flex flex-wrap gap-2.5">
+        <a href="/api/admin/backup" class="px-4 py-2 rounded-md bg-teal-600 hover:bg-teal-500 text-white font-label text-xs font-semibold">Download Full JSON Snapshot</a>
+        <button id="adm-reset-seed-btn" type="button" class="px-4 py-2 rounded-md bg-crimson-tint border border-crimson/40 text-danger-fg hover:bg-crimson/20 font-label text-xs font-semibold">Reset Store to Seed Baseline</button>
+      </div>
+      <div class="pt-2 border-t border-hairline space-y-2">
+        <label for="adm-restore-file" class="block font-label text-[11px] text-ink-muted">Restore from Snapshot JSON File</label>
+        <div class="flex gap-2">
+          <input id="adm-restore-file" type="file" accept=".json" class="flex-1 text-xs font-mono text-ink-muted">
+          <button id="adm-restore-btn" type="button" class="px-4 py-1.5 rounded-md bg-graphite-elevated border border-hairline text-ink font-label text-xs font-semibold hover:bg-graphite-hover">Restore Snapshot</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<%- include('partials/footer') %>

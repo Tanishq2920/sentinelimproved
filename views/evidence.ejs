@@ -1,0 +1,101 @@
+<%- include('partials/header', { active_page, pageTitle: 'Evidence Repository & Chain of Custody — SentinelDB' }) %>
+<div class="space-y-gutter-lg">
+
+  <!-- Header -->
+  <section class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <p class="font-mono text-[11px] text-teal-accent mb-1 uppercase">FORENSIC LOCKER · SHA-256 INTEGRITY · CHAIN OF CUSTODY</p>
+      <h1 class="font-headline text-headline-lg text-ink">Evidence Repository &amp; Custody Ledger</h1>
+      <p class="font-body text-body-md text-ink-muted mt-1">
+        Inspect sealed evidence exhibits, run live SHA-256 file verification against upload hashes, and record custody handoffs (<span class="font-mono text-ink font-semibold">previous_custodian &rarr; new_custodian</span>).
+      </p>
+    </div>
+    <button id="ev-refresh-btn" type="button" class="px-4 py-2 rounded-md bg-graphite-elevated border border-hairline text-ink font-label text-xs font-semibold hover:bg-graphite-hover shrink-0">Refresh Locker</button>
+  </section>
+
+  <!-- Sub-tabs -->
+  <div class="flex flex-wrap gap-1.5 border-b border-hairline pb-3">
+    <button type="button" data-ev-tab="repo" class="ev-tab-btn px-3.5 py-2 rounded-md bg-crimson text-white font-label text-xs font-semibold">Evidence Repository</button>
+    <button type="button" data-ev-tab="custody" class="ev-tab-btn px-3.5 py-2 rounded-md bg-graphite border border-hairline text-ink-muted hover:text-ink font-label text-xs font-semibold">Chain of Custody Ledger</button>
+    <button type="button" data-ev-tab="verify" class="ev-tab-btn px-3.5 py-2 rounded-md bg-graphite border border-hairline text-ink-muted hover:text-ink font-label text-xs font-semibold">SHA-256 Verification Audit</button>
+  </div>
+
+  <!-- Filters + Upload Summary -->
+  <section class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2.5 flex-1">
+      <input id="ev-search-input" type="text" placeholder="Search evidence title, FIR #, SHA-256 hash, custodian..." class="flex-1 min-w-[220px] rounded-md border border-hairline bg-surface-well text-ink text-xs px-3 py-2">
+      <select id="ev-type-filter" aria-label="Evidence type filter" class="rounded-md border border-hairline bg-surface-well text-ink text-xs px-3 py-2">
+        <option value="ALL">All Exhibit Types</option>
+        <option value="Crime Scene Photo">Crime Scene Photo</option>
+        <option value="CCTV Footage">CCTV Footage</option>
+        <option value="Document">Document</option>
+        <option value="Forensic Report">Forensic Report</option>
+        <option value="Witness Statement">Witness Statement</option>
+      </select>
+    </div>
+    <p id="ev-count-summary" class="font-mono text-[11px] text-ink-muted tabular-nums">Loading repository...</p>
+  </section>
+
+  <!-- TAB 1: REPOSITORY GRID -->
+  <section id="ev-panel-repo" class="space-y-4">
+    <div id="ev-repo-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+  </section>
+
+  <!-- TAB 2: CHAIN OF CUSTODY LEDGER & RECORD TRANSFER -->
+  <section id="ev-panel-custody" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <form id="ev-page-custody-form" class="lg:col-span-4 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <div>
+        <p class="font-mono text-[10.5px] text-teal-accent uppercase">CUSTODY HANDOFF</p>
+        <h2 class="font-title text-title-lg text-ink">Log Custody Transfer</h2>
+      </div>
+      <div>
+        <label for="ev-cust-select" class="block font-label text-[11px] text-ink-muted mb-1">Evidence Exhibit *</label>
+        <select id="ev-cust-select" class="w-full rounded-md border border-hairline bg-surface-well text-ink text-xs px-3 py-2"></select>
+      </div>
+      <div>
+        <label for="ev-cust-action" class="block font-label text-[11px] text-ink-muted mb-1">Custody Action *</label>
+        <select id="ev-cust-action" class="w-full rounded-md border border-hairline bg-surface-well text-ink text-xs px-3 py-2">
+          <option value="Collected">Collected</option>
+          <option value="Verified">Verified</option>
+          <option value="Transferred to Lab">Transferred to Lab</option>
+          <option value="Received from Laboratory">Received from Laboratory</option>
+          <option value="Archived">Archived</option>
+        </select>
+      </div>
+      <div>
+        <label for="ev-cust-prev" class="block font-label text-[11px] text-ink-muted mb-1">Previous Custodian</label>
+        <input id="ev-cust-prev" type="text" placeholder="e.g. Insp. Arjun Mehta" class="w-full rounded-md border border-hairline bg-surface-well text-ink text-xs px-3 py-2">
+      </div>
+      <div>
+        <label for="ev-cust-new" class="block font-label text-[11px] text-ink-muted mb-1">New Custodian</label>
+        <input id="ev-cust-new" type="text" placeholder="e.g. State Forensic Science Lab" class="w-full rounded-md border border-hairline bg-surface-well text-ink text-xs px-3 py-2">
+      </div>
+      <div>
+        <label for="ev-cust-remarks" class="block font-label text-[11px] text-ink-muted mb-1">Chain Remarks *</label>
+        <textarea id="ev-cust-remarks" rows="2" placeholder="Seal condition, package tag, destination vault..." class="w-full rounded-md border border-hairline bg-surface-well text-ink text-xs px-3 py-2"></textarea>
+      </div>
+      <button type="submit" class="w-full py-2 rounded-md bg-teal-600 hover:bg-teal-500 text-white font-label text-xs font-semibold">Record Custody Event</button>
+    </form>
+
+    <div class="lg:col-span-8 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <h2 class="font-title text-title-lg text-ink border-b border-hairline pb-3">Chronological Chain of Custody Ledger</h2>
+      <div id="ev-custody-ledger" class="divide-y divide-hairline max-h-[600px] overflow-y-auto text-xs"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SHA-256 INTEGRITY AUDIT -->
+  <section id="ev-panel-verify" class="hidden space-y-4">
+    <div class="rounded-xl border border-amber-accent/30 bg-amber-container p-4 text-xs text-warning-fg">
+      <strong>Forensic Standard Notice:</strong> Cryptographic SHA-256 verification confirms bit-level file integrity from ingestion to disk read. It complements, and does not substitute for, judicial authentication of legal admissibility.
+    </div>
+    <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <div class="flex items-center justify-between border-b border-hairline pb-3">
+        <h2 class="font-title text-title-lg text-ink">Exhibit Integrity Batch Verification</h2>
+        <button id="ev-verify-all-btn" type="button" class="px-4 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-label text-xs font-semibold">Verify All Exhibits</button>
+      </div>
+      <div id="ev-verify-table-wrap" class="space-y-2 text-xs"></div>
+    </div>
+  </section>
+
+</div>
+<%- include('partials/footer') %>

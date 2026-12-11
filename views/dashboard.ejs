@@ -1,0 +1,456 @@
+<%- include('partials/header', { active_page, pageTitle: 'Command Dashboard — SentinelDB' }) %>
+<% const role = (typeof current_user !== 'undefined' && current_user) ? current_user.role : 'officer'; %>
+<div class="space-y-gutter-xl">
+
+  <!-- SLA Breach Alert Banner (Admin & Officer) -->
+  <div id="sla-alert-banner" class="hidden rounded-xl border border-crimson/40 bg-crimson-tint px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <span class="material-symbols-outlined text-accent-fg text-[22px]" aria-hidden="true">notification_important</span>
+      <div>
+        <p id="sla-alert-title" class="font-title text-sm font-semibold text-danger-fg">SLA Breach Alert Active</p>
+        <p id="sla-alert-desc" class="font-body text-xs text-ink">Unresolved cases exceeded statutory SLA limits.</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="/operations?tab=sla" class="px-3.5 py-1.5 rounded-md border border-crimson/40 bg-graphite text-danger-fg font-label text-xs font-semibold hover:bg-graphite-elevated">SLA Operations</a>
+      <a href="#sla-breach-panel" class="px-4 py-1.5 rounded-md bg-crimson text-white font-label text-xs font-semibold hover:bg-crimson-bright">Inspect Breaches</a>
+    </div>
+  </div>
+
+  <!-- Interactive Dashboard Telemetry Filter Bar -->
+  <section aria-label="Dashboard Analytics Filters" class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="font-mono text-[10.5px] text-ink-muted uppercase mr-1">Time Window:</span>
+        <button type="button" data-dash-range="all" class="dash-range-btn px-2.5 py-1 rounded bg-crimson text-white font-mono text-[11px]">All Time</button>
+        <button type="button" data-dash-range="today" class="dash-range-btn px-2.5 py-1 rounded bg-surface-well border border-hairline text-ink-muted hover:text-ink font-mono text-[11px]">Today</button>
+        <button type="button" data-dash-range="7d" class="dash-range-btn px-2.5 py-1 rounded bg-surface-well border border-hairline text-ink-muted hover:text-ink font-mono text-[11px]">7 Days</button>
+        <button type="button" data-dash-range="30d" class="dash-range-btn px-2.5 py-1 rounded bg-surface-well border border-hairline text-ink-muted hover:text-ink font-mono text-[11px]">30 Days</button>
+        <button type="button" data-dash-range="90d" class="dash-range-btn px-2.5 py-1 rounded bg-surface-well border border-hairline text-ink-muted hover:text-ink font-mono text-[11px]">90 Days</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <input id="dash-date-from" type="date" aria-label="Dashboard Date From" class="rounded border border-hairline bg-surface-well text-ink px-2 py-1 font-mono text-[11px]">
+        <span class="text-ink-dim text-[11px]">to</span>
+        <input id="dash-date-to" type="date" aria-label="Dashboard Date To" class="rounded border border-hairline bg-surface-well text-ink px-2 py-1 font-mono text-[11px]">
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+      <select id="dash-filter-station" aria-label="Filter dashboard by police station" class="rounded-md border border-hairline bg-surface-well text-ink font-body text-xs px-2.5 py-1.5">
+        <option value="ALL">All Police Stations</option>
+      </select>
+      <select id="dash-filter-category" aria-label="Filter dashboard by crime category" class="rounded-md border border-hairline bg-surface-well text-ink font-body text-xs px-2.5 py-1.5">
+        <option value="ALL">All Crime Categories</option>
+      </select>
+      <select id="dash-filter-severity" aria-label="Filter dashboard by severity" class="rounded-md border border-hairline bg-surface-well text-ink font-body text-xs px-2.5 py-1.5">
+        <option value="ALL">All Severities</option>
+        <option value="Critical">Critical</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <select id="dash-filter-status" aria-label="Filter dashboard by status" class="rounded-md border border-hairline bg-surface-well text-ink font-body text-xs px-2.5 py-1.5">
+        <option value="ALL">All Case Statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="Assigned">Assigned</option>
+        <option value="Under Investigation">Under Investigation</option>
+        <option value="Charge Sheet Filed">Charge Sheet Filed</option>
+        <option value="Resolved">Resolved</option>
+        <option value="Closed">Closed</option>
+      </select>
+      <button id="dash-filter-reset" type="button" class="rounded-md border border-hairline bg-graphite-elevated hover:bg-graphite-hover text-ink font-label text-xs font-semibold px-3 py-1.5">Reset Filters</button>
+    </div>
+  </section>
+
+  <!-- Role-Adaptive Executive Header -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+    <div class="lg:col-span-5 flex flex-col gap-3">
+      <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded border border-hairline bg-graphite">
+        <span class="w-1.5 h-1.5 rounded-full bg-crimson-bright" aria-hidden="true"></span>
+        <span id="dash-role-eyebrow" class="font-mono text-[11px] text-ink-muted uppercase">
+          <%= role === 'admin' ? 'COMMAND HQ · ADMIN TELEMETRY' : (role === 'officer' ? 'INVESTIGATION DESK · OFFICER BRIEFING' : 'CITIZEN PORTAL · CASE TRACKER') %>
+        </span>
+      </div>
+      <h1 id="dash-hero-title" class="font-headline text-display-md-mobile lg:text-display-md text-ink text-balance">
+        <%= role === 'admin' ? 'Precinct Operations & Integrity Command.' : (role === 'officer' ? 'Active Dossiers & SLA Deadlines.' : 'My Filed Reports & Case Progress.') %>
+      </h1>
+      <p id="dash-hero-subtitle" class="font-body text-body-md text-ink-muted text-pretty">
+        <%= role === 'admin'
+          ? 'Real-time oversight of crime reports, SLA compliance, officer caseloads, station performance, and SHA-256 document verification.'
+          : (role === 'officer'
+            ? 'Track assigned investigations, pending precinct intake, critical alerts, evidence verification queues, and statutory SLA timers.'
+            : 'Monitor your submitted FIRs, track real-time investigation status updates, and attach verified supporting documents.') %>
+      </p>
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <a href="/reports" class="inline-flex items-center gap-2 px-4 py-2 bg-crimson hover:bg-crimson-bright text-white rounded-md font-label text-xs font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">folder_open</span>
+          <span><%= role === 'citizen' ? 'My FIR Directory' : 'Browse FIR Directory' %></span>
+        </a>
+        <a href="/file-fir" class="inline-flex items-center gap-2 px-4 py-2 bg-graphite border border-hairline hover:bg-graphite-elevated text-ink rounded-md font-label text-xs font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[17px]" aria-hidden="true">post_add</span>
+          <span>File New FIR</span>
+        </a>
+        <button type="button" id="dash-open-doc-widget" class="inline-flex items-center gap-2 px-4 py-2 bg-graphite-elevated border border-hairline hover:border-crimson/50 text-ink rounded-md font-label text-xs font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[17px] text-accent-fg" aria-hidden="true">description</span>
+          <span>Document Workspace</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Stage Summary Card -->
+    <div class="lg:col-span-7 stage-perspective">
+      <div id="hero-3d-stage" class="stage-3d relative rounded-xl p-5 bg-surface-well border border-hairline cinema-shadow-deep">
+        <div class="layer-mid relative z-10 bg-graphite rounded-lg border border-hairline p-5 cinema-shadow">
+          <div class="flex items-center justify-between gap-4 pb-4 border-b border-hairline">
+            <div>
+              <p id="hero-card-eyebrow" class="font-mono text-[10.5px] text-teal-accent uppercase">LIVE RELATIONAL TELEMETRY</p>
+              <h2 id="hero-card-title" class="font-title text-title-lg text-ink">Operational Summary</h2>
+            </div>
+            <span id="hero-overdue-pill" class="px-2.5 py-1 rounded bg-light-error-container text-light-on-error-container font-mono text-[11px] tabular-nums">0 Overdue</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+            <div class="p-3 rounded-md bg-surface-well border border-hairline">
+              <p id="hero-kpi-total" class="font-headline text-headline-md text-ink tabular-nums">-</p>
+              <p id="hero-kpi-total-lbl" class="font-body text-[11px] text-ink-muted">Total FIRs</p>
+            </div>
+            <div class="p-3 rounded-md bg-surface-well border border-hairline">
+              <p id="hero-kpi-active" class="font-headline text-headline-md text-teal-accent tabular-nums">-</p>
+              <p id="hero-kpi-active-lbl" class="font-body text-[11px] text-ink-muted">Active</p>
+            </div>
+            <div class="p-3 rounded-md bg-surface-well border border-hairline">
+              <p id="hero-kpi-resolved" class="font-headline text-headline-md text-emerald-accent tabular-nums">-</p>
+              <p id="hero-kpi-resolved-lbl" class="font-body text-[11px] text-ink-muted">Resolved</p>
+            </div>
+            <div class="p-3 rounded-md bg-crimson-tint border border-crimson/30">
+              <p id="hero-kpi-overdue" class="font-headline text-headline-md text-danger-fg tabular-nums">-</p>
+              <p id="hero-kpi-overdue-lbl" class="font-body text-[11px] text-danger-fg">SLA Breaches</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-front mt-4 ml-auto max-w-md bg-graphite-elevated rounded-lg border border-hairline p-3.5 cinema-shadow flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-md bg-crimson-tint border border-crimson/30 text-accent-fg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">warning</span>
+            </div>
+            <div class="min-w-0">
+              <p id="hero-top-breach-fir" class="font-mono text-[11px] text-ink truncate">Loading priority status...</p>
+              <p id="hero-top-breach-title" class="font-body text-xs text-ink-muted truncate">-</p>
+            </div>
+          </div>
+          <span id="hero-top-breach-hours" class="font-mono text-xs text-danger-fg tabular-nums shrink-0">-</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- ADMIN DASHBOARD SECTION                                                -->
+  <!-- ====================================================================== -->
+  <div id="dashboard-admin-view" class="<%= role === 'admin' ? '' : 'hidden' %> space-y-gutter-xl">
+    <!-- Admin KPI Row -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="adm-total-firs" class="font-headline text-headline-md text-ink tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Total FIRs</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="adm-pending-firs" class="font-headline text-headline-md text-amber-accent tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Pending Review</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="adm-active-firs" class="font-headline text-headline-md text-teal-accent tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Active Cases</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="adm-resolved-firs" class="font-headline text-headline-md text-emerald-accent tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Resolved Cases</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="adm-critical-firs" class="font-headline text-headline-md text-amber-accent tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Critical Cases</p>
+      </div>
+      <div class="bg-crimson-tint rounded-xl border border-crimson/30 p-4 cinema-shadow">
+        <p id="adm-sla-violations" class="font-headline text-headline-md text-danger-fg tabular-nums">-</p>
+        <p class="font-label text-[11px] text-danger-fg">SLA Violations</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="adm-total-officers" class="font-headline text-headline-md text-ink tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Total Officers</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="adm-total-stations" class="font-headline text-headline-md text-ink tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Police Stations</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="adm-verified-docs" class="font-headline text-headline-md text-emerald-accent tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Verified Docs</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="adm-evidence-total" class="font-headline text-headline-md text-ink tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Evidence Items</p>
+      </div>
+    </section>
+
+    <!-- Admin Evidence Verification Stats + System Activity -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <div class="lg:col-span-5 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-hairline">
+          <div>
+            <p class="font-mono text-[10.5px] text-teal-accent uppercase">CRYPTOGRAPHIC INTEGRITY</p>
+            <h3 class="font-title text-title-lg text-ink">Evidence &amp; Document Verification</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded bg-emerald-container text-on-emerald-container font-mono text-[11px]">SHA-256</span>
+        </div>
+        <div id="adm-verification-stats" class="grid grid-cols-2 gap-3 text-xs"></div>
+      </div>
+
+      <div class="lg:col-span-7 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+        <div class="flex items-center justify-between pb-3 border-b border-hairline">
+          <div>
+            <p class="font-mono text-[10.5px] text-accent-fg uppercase">AUDIT STREAM</p>
+            <h3 class="font-title text-title-lg text-ink">Recent System Activity</h3>
+          </div>
+          <a href="/sql-console?tab=audit" class="font-mono text-[11px] text-teal-accent hover:underline">Audit SQL &rarr;</a>
+        </div>
+        <div id="adm-system-activity" class="divide-y divide-hairline max-h-64 overflow-y-auto"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- OFFICER DASHBOARD SECTION                                              -->
+  <!-- ====================================================================== -->
+  <div id="dashboard-officer-view" class="<%= role === 'officer' ? '' : 'hidden' %> space-y-gutter-xl">
+    <!-- Officer KPI Row -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="off-assigned-count" class="font-headline text-headline-md text-ink tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Assigned Investigations</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="off-pending-count" class="font-headline text-headline-md text-amber-accent tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Pending Cases</p>
+      </div>
+      <div class="bg-crimson-tint rounded-xl border border-crimson/30 p-4 cinema-shadow">
+        <p id="off-critical-count" class="font-headline text-headline-md text-danger-fg tabular-nums">-</p>
+        <p class="font-label text-[11px] text-danger-fg">Critical Cases</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="off-awaiting-verify" class="font-headline text-headline-md text-teal-accent tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Evidence Awaiting Check</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="off-workload" class="font-headline text-headline-md text-ink tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Personal Active Load</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="off-deadlines-count" class="font-headline text-headline-md text-amber-accent tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Open SLA Deadlines</p>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <div class="lg:col-span-7 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+        <div class="flex items-center justify-between pb-3 border-b border-hairline">
+          <div>
+            <p class="font-mono text-[10.5px] text-accent-fg uppercase">STATUTORY SLA CLOCKS</p>
+            <h3 class="font-title text-title-lg text-ink">Investigation Deadlines &amp; Assigned Cases</h3>
+          </div>
+          <a href="/workbench" class="font-mono text-[11px] text-teal-accent hover:underline">Open Workbench &rarr;</a>
+        </div>
+        <div id="off-deadlines-list" class="divide-y divide-hairline"></div>
+      </div>
+
+      <div class="lg:col-span-5 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+        <div class="flex items-center justify-between pb-3 border-b border-hairline">
+          <div>
+            <p class="font-mono text-[10.5px] text-teal-accent uppercase">CASE LOGS</p>
+            <h3 class="font-title text-title-lg text-ink">Recent Case Activity</h3>
+          </div>
+        </div>
+        <div id="off-recent-activity" class="divide-y divide-hairline max-h-72 overflow-y-auto"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- CITIZEN DASHBOARD SECTION                                              -->
+  <!-- ====================================================================== -->
+  <div id="dashboard-citizen-view" class="<%= role === 'citizen' ? '' : 'hidden' %> space-y-gutter-xl">
+    <!-- Citizen KPI Row -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="cit-total-firs" class="font-headline text-headline-md text-ink tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">My Submitted FIRs</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="cit-active-firs" class="font-headline text-headline-md text-teal-accent tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">In Investigation</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="cit-resolved-firs" class="font-headline text-headline-md text-emerald-accent tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Resolved / Closed</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="cit-docs-count" class="font-headline text-headline-md text-ink tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Submitted Documents</p>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-4 cinema-shadow">
+        <p id="cit-unread-notifs" class="font-headline text-headline-md text-accent-fg tabular-nums">-</p>
+        <p class="font-label text-[11px] text-ink-muted">Unread Alerts</p>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <div class="lg:col-span-7 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-hairline">
+          <div>
+            <p class="font-mono text-[10.5px] text-teal-accent uppercase">CASE TRACKING</p>
+            <h3 class="font-title text-title-lg text-ink">My Submitted FIRs &amp; Status Progress</h3>
+          </div>
+          <a href="/file-fir" class="px-3 py-1 rounded bg-crimson text-white font-label text-xs font-semibold">+ File New FIR</a>
+        </div>
+        <div id="cit-firs-tracker" class="space-y-3"></div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-5">
+        <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-hairline">
+            <div>
+              <p class="font-mono text-[10.5px] text-accent-fg uppercase">OFFICIAL TIMELINE</p>
+              <h3 class="font-title text-title-lg text-ink">Recent Investigation Updates</h3>
+            </div>
+          </div>
+          <div id="cit-updates-list" class="divide-y divide-hairline"></div>
+        </div>
+
+        <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-hairline">
+            <div>
+              <p class="font-mono text-[10px] text-teal-accent uppercase">PRECINCT DIRECTORY</p>
+              <h3 class="font-title text-title-lg text-ink">Emergency Station Contacts</h3>
+            </div>
+            <a href="/operations?tab=stations" class="font-mono text-[11px] text-teal-accent hover:underline">All Stations &rarr;</a>
+          </div>
+          <div id="cit-emergency-contacts" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- SHARED ANALYTICS CHARTS (5 Visualizations)                             -->
+  <!-- ====================================================================== -->
+  <section id="dash-charts-section" class="space-y-gutter-lg">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+      <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow">
+        <p class="font-mono text-[10.5px] text-teal-accent uppercase">GROUP BY CATEGORY_ID</p>
+        <h3 class="font-title text-title-lg text-ink mb-4">Cases by Category</h3>
+        <div class="relative h-56"><canvas id="chart-category"></canvas></div>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow">
+        <p class="font-mono text-[10.5px] text-teal-accent uppercase">GROUP BY STATUS</p>
+        <h3 class="font-title text-title-lg text-ink mb-4">Investigation Status Split</h3>
+        <div class="relative h-56"><canvas id="chart-status"></canvas></div>
+      </div>
+      <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow">
+        <p class="font-mono text-[10.5px] text-accent-fg uppercase">PRIORITY &amp; RISK TIERS</p>
+        <h3 class="font-title text-title-lg text-ink mb-4">Severity Distribution</h3>
+        <div class="relative h-56"><canvas id="chart-severity"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+      <div class="lg:col-span-7 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow">
+        <p class="font-mono text-[10.5px] text-teal-accent uppercase">CHRONOLOGICAL INTAKE</p>
+        <h3 class="font-title text-title-lg text-ink mb-4">Monthly Crime Intake &amp; Resolution Trend</h3>
+        <div class="relative h-56"><canvas id="chart-monthly-trends"></canvas></div>
+      </div>
+      <div id="dash-station-chart-card" class="lg:col-span-5 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow">
+        <p class="font-mono text-[10.5px] text-teal-accent uppercase">VW_STATION_PERFORMANCE</p>
+        <h3 class="font-title text-title-lg text-ink mb-4">Precinct Resolution %</h3>
+        <div class="relative h-56"><canvas id="chart-station"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Operational Streams: Recent FIRs, Latest Evidence Uploads, Timeline -->
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg">
+    <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-hairline">
+        <h3 class="font-title text-title-lg text-ink">Recent FIR Intake</h3>
+        <a href="/reports" class="font-mono text-[11px] text-teal-accent hover:underline">Directory &rarr;</a>
+      </div>
+      <div id="dash-recent-firs" class="divide-y divide-hairline max-h-64 overflow-y-auto"></div>
+    </div>
+    <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-hairline">
+        <h3 class="font-title text-title-lg text-ink">Latest Evidence Uploads</h3>
+        <a href="/evidence" class="font-mono text-[11px] text-teal-accent hover:underline">Repository &rarr;</a>
+      </div>
+      <div id="dash-latest-evidence" class="divide-y divide-hairline max-h-64 overflow-y-auto"></div>
+    </div>
+    <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-hairline">
+        <h3 class="font-title text-title-lg text-ink">Investigation Timeline</h3>
+        <a href="/workbench" class="font-mono text-[11px] text-teal-accent hover:underline">Workbench &rarr;</a>
+      </div>
+      <div id="dash-investigation-timeline" class="divide-y divide-hairline max-h-64 overflow-y-auto"></div>
+    </div>
+  </section>
+
+  <!-- Staff-Only Station Matrix, Officer Leaderboard & SLA Monitor -->
+  <div id="dash-staff-matrices" class="<%= role === 'citizen' ? 'hidden' : '' %> space-y-gutter-xl">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <div class="lg:col-span-8 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow">
+        <div class="flex items-center justify-between pb-4 border-b border-hairline">
+          <div>
+            <h3 class="font-headline text-headline-md text-ink">Police Station Performance Matrix</h3>
+            <p class="font-mono text-[11px] text-ink-muted">SELECT * FROM vw_station_performance_analytics;</p>
+          </div>
+          <span class="px-2.5 py-1 rounded bg-graphite-elevated border border-hairline font-mono text-[11px] text-ink">Precinct View</span>
+        </div>
+        <div class="overflow-x-auto mt-4">
+          <table class="sentinel-table w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-hairline font-mono text-[11px] text-ink-muted">
+                <th class="py-2 pr-4">STATION</th>
+                <th class="py-2 px-2 text-right">TOTAL</th>
+                <th class="py-2 px-2 text-right">CRITICAL</th>
+                <th class="py-2 px-2 text-right">ACTIVE</th>
+                <th class="py-2 px-2 text-right">RESOLVED</th>
+                <th class="py-2 px-2 text-right">AVG LOAD</th>
+                <th class="py-2 pl-4">RESOLUTION %</th>
+              </tr>
+            </thead>
+            <tbody id="station-matrix-tbody" class="divide-y divide-hairline font-body text-body-md"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 space-y-3">
+        <div class="rounded-xl border border-hairline bg-graphite p-4 cinema-shadow flex items-center justify-between">
+          <div>
+            <p class="font-title text-title-lg text-ink">Officer Performance &amp; Load</p>
+            <p class="font-body text-xs text-ink-muted">Auto-maintained by SQL Triggers</p>
+          </div>
+          <span id="officer-count-badge" class="px-2.5 py-1 rounded bg-teal-container text-on-teal-container font-mono text-[11px]">Officers</span>
+        </div>
+        <div id="officer-load-grid" class="grid grid-cols-1 gap-2.5"></div>
+      </div>
+    </section>
+
+    <section id="sla-breach-panel" class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow">
+      <div class="flex items-center justify-between pb-4 border-b border-hairline">
+        <div>
+          <h3 class="font-headline text-headline-md text-ink">SLA Breach Monitor</h3>
+          <p class="font-mono text-[11px] text-ink-muted">Unresolved cases exceeding category SLA window via vw_overdue_sla_cases</p>
+        </div>
+        <span id="sla-monitor-badge" class="px-2.5 py-1 rounded bg-light-error-container text-light-on-error-container font-mono text-[11px] tabular-nums">0 Overdue</span>
+      </div>
+      <div id="sla-monitor-list" class="divide-y divide-hairline mt-2"></div>
+    </section>
+  </div>
+
+</div>
+<%- include('partials/footer') %>

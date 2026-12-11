@@ -1,0 +1,7 @@
+SENTINELDB INCIDENT BRIEF — FIR-2026-0101
+Date: 2026-03-14 02:14 UTC
+Complainant: Aarav Patel (aarav.patel@gmail.com, +91-98201-11001)
+Primary Witness: Rishabh Kapoor, Lead DevOps Engineer
+Statutory Reference: IT Act Sec 66 / BNS 318
+
+Summary: Unauthorized VPN gateway authentication originated from IP 185.220.101.44 before lateral SMB movement encrypted production ledger nodes. Threat actor demanded 4.2 BTC ransom within 48 hours. Assigned investigator Det. Ananya Sharma (BDG-2088).

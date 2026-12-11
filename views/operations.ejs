@@ -1,0 +1,122 @@
+<%- include('partials/header', { active_page, pageTitle: 'Operations: SLA, Officers & Police Stations — SentinelDB' }) %>
+<% const role = (typeof current_user !== 'undefined' && current_user) ? current_user.role : 'citizen'; %>
+<div class="space-y-gutter-lg">
+
+  <!-- Header -->
+  <section class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <p class="font-mono text-[11px] text-teal-accent mb-1 uppercase">COMMAND OPERATIONS · SLA DEADLINES · OFFICER ROSTER · PRECINCTS</p>
+      <h1 class="font-headline text-headline-lg text-ink">Operations, SLA &amp; Precinct Management</h1>
+      <p class="font-body text-body-md text-ink-muted mt-1">
+        Monitor live statutory SLA breach timers, escalate overdue dossiers, manage officer badge allocations, and inspect police station contacts &amp; jurisdictions.
+      </p>
+    </div>
+    <button id="ops-refresh-btn" type="button" class="px-4 py-2 rounded-md bg-graphite-elevated border border-hairline text-ink font-label text-xs font-semibold hover:bg-graphite-hover shrink-0">Refresh Operations</button>
+  </section>
+
+  <!-- Tabs -->
+  <div class="flex flex-wrap gap-1.5 border-b border-hairline pb-3">
+    <% if (role !== 'citizen') { %>
+    <button type="button" data-ops-tab="sla" class="ops-tab-btn px-3.5 py-2 rounded-md bg-crimson text-white font-label text-xs font-semibold">SLA Breach &amp; Deadlines</button>
+    <button type="button" data-ops-tab="officers" class="ops-tab-btn px-3.5 py-2 rounded-md bg-graphite border border-hairline text-ink-muted hover:text-ink font-label text-xs font-semibold">Officers &amp; Workload</button>
+    <% } %>
+    <button type="button" data-ops-tab="stations" class="ops-tab-btn px-3.5 py-2 rounded-md <%= role === 'citizen' ? 'bg-crimson text-white' : 'bg-graphite border border-hairline text-ink-muted hover:text-ink' %> font-label text-xs font-semibold">Police Stations Directory</button>
+  </div>
+
+  <!-- TAB 1: SLA & DEADLINES MONITOR (Admin/Officer) -->
+  <section id="ops-panel-sla" class="<%= role === 'citizen' ? 'hidden' : '' %> space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+        <div class="flex items-center justify-between border-b border-hairline pb-3">
+          <div>
+            <p class="font-mono text-[10.5px] text-accent-fg uppercase">STATUTORY VIOLATIONS</p>
+            <h2 class="font-title text-title-lg text-ink">Overdue Cases &amp; Formal Escalation</h2>
+          </div>
+          <span id="ops-overdue-badge" class="px-2.5 py-1 rounded bg-crimson-tint text-danger-fg font-mono text-[11px] tabular-nums">0 Overdue</span>
+        </div>
+        <div id="ops-overdue-list" class="divide-y divide-hairline"></div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+          <h2 class="font-title text-title-lg text-ink border-b border-hairline pb-2">Approaching SLA Thresholds</h2>
+          <div id="ops-approaching-list" class="divide-y divide-hairline max-h-64 overflow-y-auto text-xs"></div>
+        </div>
+
+        <div class="bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+          <h2 class="font-title text-title-lg text-ink border-b border-hairline pb-2">Escalation Audit History</h2>
+          <div id="ops-escalations-list" class="divide-y divide-hairline max-h-60 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: OFFICERS WORKLOAD & REGISTRATION (Admin/Officer) -->
+  <section id="ops-panel-officers" class="hidden space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="<%= role === 'admin' ? 'lg:col-span-8' : 'lg:col-span-12' %> bg-graphite rounded-xl border border-hairline p-5 cinema-shadow overflow-x-auto">
+        <h2 class="font-title text-title-lg text-ink pb-3 border-b border-hairline mb-3">Active Investigating Officers</h2>
+        <table class="sentinel-table w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-hairline font-mono text-[11px] text-ink-muted">
+              <th class="py-2 pr-3">OFFICER &amp; RANK</th>
+              <th class="py-2 px-2">BADGE</th>
+              <th class="py-2 px-2">PRECINCT</th>
+              <th class="py-2 px-2 text-right">ACTIVE LOAD</th>
+              <th class="py-2 px-2 text-right">RESOLVED</th>
+              <th class="py-2 pl-2 text-right">STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="ops-officers-tbody" class="divide-y divide-hairline"></tbody>
+        </table>
+      </div>
+
+      <% if (role === 'admin') { %>
+      <form id="ops-add-officer-form" class="lg:col-span-4 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+        <p class="font-mono text-[10.5px] text-teal-accent uppercase">ADMIN ACTION</p>
+        <h2 class="font-title text-title-lg text-ink">Commission New Officer</h2>
+        <input id="ops-off-name" type="text" required placeholder="Full Name" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2 text-xs">
+        <input id="ops-off-email" type="email" required placeholder="officer@sentineldb.gov" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2 text-xs">
+        <input id="ops-off-phone" type="text" placeholder="Phone (+91-...)" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="ops-off-badge" type="text" required placeholder="Badge e.g. IND-MH-512" class="rounded border border-hairline bg-surface-well text-ink px-3 py-2 font-mono text-xs">
+          <select id="ops-off-rank" class="rounded border border-hairline bg-surface-well text-ink px-2.5 py-2 text-xs">
+            <option value="Sub-Inspector">Sub-Inspector</option>
+            <option value="Inspector" selected>Inspector</option>
+            <option value="Senior Inspector">Senior Inspector</option>
+            <option value="DSP">DSP</option>
+          </select>
+        </div>
+        <input id="ops-off-spec" type="text" required value="General Investigation" placeholder="Specialization (e.g. Cyber Forensics)" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2 text-xs">
+        <select id="ops-off-station" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2 text-xs"></select>
+        <button type="submit" class="w-full py-2 rounded-md bg-crimson hover:bg-crimson-bright text-white font-label text-xs font-semibold">Register Officer</button>
+      </form>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- TAB 3: POLICE STATIONS DIRECTORY -->
+  <section id="ops-panel-stations" class="<%= role === 'citizen' ? '' : 'hidden' %> grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div id="ops-stations-grid" class="<%= role === 'admin' ? 'lg:col-span-8' : 'lg:col-span-12' %> grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+    <% if (role === 'admin') { %>
+    <form id="ops-add-station-form" class="lg:col-span-4 bg-graphite rounded-xl border border-hairline p-5 cinema-shadow space-y-3">
+      <p class="font-mono text-[10.5px] text-teal-accent uppercase">PRECINCT REGISTRY</p>
+      <h2 class="font-title text-title-lg text-ink">Add Police Station</h2>
+      <input id="ops-stn-name" type="text" required placeholder="Station Name (e.g. Bandra West Station)" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2 text-xs">
+      <input id="ops-stn-jurisdiction" type="text" required placeholder="Jurisdiction Area" class="w-full rounded border border-hairline bg-surface-well text-ink px-3 py-2 text-xs">
+      <div class="grid grid-cols-2 gap-2">
+        <input id="ops-stn-city" type="text" value="Mumbai" placeholder="City" class="rounded border border-hairline bg-surface-well text-ink px-3 py-2 text-xs">
+        <input id="ops-stn-contact" type="text" required placeholder="Emergency Phone" class="rounded border border-hairline bg-surface-well text-ink px-3 py-2 font-mono text-xs">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="ops-stn-lat" type="number" step="any" value="19.0596" placeholder="Latitude" class="rounded border border-hairline bg-surface-well text-ink px-3 py-2 font-mono text-xs">
+        <input id="ops-stn-lng" type="number" step="any" value="72.8295" placeholder="Longitude" class="rounded border border-hairline bg-surface-well text-ink px-3 py-2 font-mono text-xs">
+      </div>
+      <button type="submit" class="w-full py-2 rounded-md bg-crimson hover:bg-crimson-bright text-white font-label text-xs font-semibold">Create Station</button>
+    </form>
+    <% } %>
+  </section>
+
+</div>
+<%- include('partials/footer') %>
