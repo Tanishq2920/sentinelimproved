@@ -1,152 +1,81 @@
 {% extends "base.html" %}
-{% block title %}Overview &amp; Analytics Dashboard — SentinelDB{% endblock %}
+{% block title %}Overview Dashboard — CivicShield{% endblock %}
+{% block page_title %}Overview &amp; Analytics Dashboard{% endblock %}
 {% block content %}
-<div class="space-y-gutter-xl">
+<div class="space-y-gutter-lg">
 
-  <!-- SLA Breach Alert Banner -->
-  <div id="sla-alert-banner" class="hidden rounded-xl border border-light-error/30 bg-light-error-container/75 px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+  <!-- SLA Breach Alert Banner (vw_overdue_sla_cases) -->
+  <div id="sla-alert-banner" class="hidden rounded-md border border-light-error/30 bg-light-error-container px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
     <div class="flex items-center gap-gutter-md">
       <span class="material-symbols-outlined text-light-on-error-container" aria-hidden="true">notification_important</span>
       <div>
-        <p id="sla-alert-title" class="font-title text-label-lg text-light-on-error-container">SLA Breach Alert Active</p>
-        <p id="sla-alert-desc" class="font-body text-body-md text-light-on-error-container/90">Unresolved cases exceeded statutory SLA limits.</p>
+        <p id="sla-alert-title" class="font-label text-label-lg text-light-on-error-container">SLA Breach Alert Active</p>
+        <p id="sla-alert-desc" class="font-body text-body-md text-light-on-error-container/90">Unresolved cases exceeded statutory SLA thresholds.</p>
       </div>
     </div>
-    <a href="#sla-breach-panel" class="px-gutter-md py-gutter-xs rounded-full bg-light-error text-light-on-error font-label text-label-sm shrink-0 text-center">Inspect Breaches</a>
+    <a href="#sla-breach-panel" class="px-gutter-md py-gutter-xs rounded bg-light-error text-light-on-error font-label text-label-sm shrink-0 text-center">Inspect Breaches</a>
   </div>
-
-  <!-- Hero 3D Perspective Stage & Executive Telemetry -->
-  <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-    <div class="lg:col-span-5 flex flex-col gap-gutter-md">
-      <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant">
-        <span class="w-2 h-2 rounded-full bg-teal-accent" aria-hidden="true"></span>
-        <span class="font-mono text-mono-sm text-light-on-surface-variant">PAGE 02 · OVERVIEW &amp; TELEMETRY</span>
-      </div>
-      <h1 class="font-headline text-display-md-mobile lg:text-display-md text-light-primary text-balance">
-        Forensic Precision, Rendered in Light.
-      </h1>
-      <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
-        Live KPIs, SLA breach telemetry from <span class="font-mono text-mono-md text-light-primary">vw_overdue_sla_cases</span>, and precinct analytics from <span class="font-mono text-mono-md text-light-primary">vw_station_performance_analytics</span>.
-      </p>
-      <div class="flex flex-wrap items-center gap-gutter-sm pt-1">
-        <a href="/reports" class="inline-flex items-center gap-2 px-gutter-lg py-gutter-sm bg-light-primary text-light-on-primary rounded font-label text-label-lg hover:bg-light-primary-container cinema-shadow">
-          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">folder_open</span>
-          <span>Browse FIR Directory</span>
-        </a>
-        <a href="/file-fir" class="inline-flex items-center gap-2 px-gutter-lg py-gutter-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant rounded font-label text-label-lg hover:bg-light-surface-container-low">
-          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">post_add</span>
-          <span>File New FIR</span>
-        </a>
-      </div>
-    </div>
-
-    <!-- 3D Perspective Stage Card -->
-    <div class="lg:col-span-7 stage-perspective">
-      <div id="hero-3d-stage" class="stage-3d relative rounded-xl p-gutter-lg bg-light-surface-container-low border border-light-outline-variant cinema-shadow-deep">
-        <div class="layer-mid relative z-10 bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg cinema-shadow">
-          <div class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
-            <div>
-              <p class="font-mono text-mono-sm text-teal-accent">VW_STATION_PERFORMANCE_ANALYTICS</p>
-              <h2 class="font-title text-title-lg text-light-primary">Crime Hotspot &amp; SLA Summary</h2>
-            </div>
-            <span id="hero-overdue-pill" class="px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm tabular-nums">0 Overdue</span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-gutter-md">
-            <div class="p-gutter-sm rounded-md bg-light-surface-container-low">
-              <p id="hero-kpi-total" class="font-headline text-headline-md text-light-primary tabular-nums">-</p>
-              <p class="font-body text-label-sm text-light-on-surface-variant">Total FIRs</p>
-            </div>
-            <div class="p-gutter-sm rounded-md bg-light-surface-container-low">
-              <p id="hero-kpi-active" class="font-headline text-headline-md text-teal-accent tabular-nums">-</p>
-              <p class="font-body text-label-sm text-light-on-surface-variant">Active</p>
-            </div>
-            <div class="p-gutter-sm rounded-md bg-light-surface-container-low">
-              <p id="hero-kpi-resolved" class="font-headline text-headline-md text-emerald-accent tabular-nums">-</p>
-              <p class="font-body text-label-sm text-light-on-surface-variant">Resolved</p>
-            </div>
-            <div class="p-gutter-sm rounded-md bg-light-error-container">
-              <p id="hero-kpi-overdue" class="font-headline text-headline-md text-light-on-error-container tabular-nums">-</p>
-              <p class="font-body text-label-sm text-light-on-error-container">SLA Breaches</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="layer-front mt-gutter-md ml-auto max-w-md bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-md cinema-shadow flex items-center justify-between gap-gutter-md">
-          <div class="flex items-center gap-gutter-md">
-            <div class="w-10 h-10 rounded-md bg-light-error-container text-light-on-error-container flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined" aria-hidden="true">warning</span>
-            </div>
-            <div>
-              <p id="hero-top-breach-fir" class="font-mono text-mono-sm text-light-primary">Loading top SLA case...</p>
-              <p id="hero-top-breach-title" class="font-body text-body-md text-light-on-surface-variant">-</p>
-            </div>
-          </div>
-          <span id="hero-top-breach-hours" class="font-mono text-mono-md text-light-error tabular-nums shrink-0">-</span>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- 7 KPI Summary Cards -->
   <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-gutter-md">
-    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md cinema-shadow">
-      <p id="kpi-total-firs" class="font-headline text-headline-md text-light-primary tabular-nums">-</p>
+    <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md">
       <p class="font-label text-label-sm text-light-on-surface-variant">Total FIRs</p>
+      <p id="kpi-total-firs" class="font-display text-display-lg-mobile text-light-on-surface tabular-nums mt-1">-</p>
     </div>
-    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md cinema-shadow">
-      <p id="kpi-pending" class="font-headline text-headline-md text-amber-accent tabular-nums">-</p>
+    <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md">
       <p class="font-label text-label-sm text-light-on-surface-variant">Pending</p>
+      <p id="kpi-pending" class="font-display text-display-lg-mobile text-amber tabular-nums mt-1">-</p>
     </div>
-    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md cinema-shadow">
-      <p id="kpi-active" class="font-headline text-headline-md text-teal-accent tabular-nums">-</p>
+    <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md">
       <p class="font-label text-label-sm text-light-on-surface-variant">Active</p>
+      <p id="kpi-active" class="font-display text-display-lg-mobile text-light-primary tabular-nums mt-1">-</p>
     </div>
-    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md cinema-shadow">
-      <p id="kpi-resolved" class="font-headline text-headline-md text-emerald-accent tabular-nums">-</p>
+    <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md">
       <p class="font-label text-label-sm text-light-on-surface-variant">Resolved / Closed</p>
+      <p id="kpi-resolved" class="font-display text-display-lg-mobile text-emerald tabular-nums mt-1">-</p>
     </div>
-    <div class="bg-light-error-container/60 rounded-xl border border-light-error/30 p-gutter-md cinema-shadow">
-      <p id="kpi-breaches" class="font-headline text-headline-md text-light-on-error-container tabular-nums">-</p>
+    <div class="bg-light-error-container/70 rounded-md border border-light-error/30 p-gutter-md">
       <p class="font-label text-label-sm text-light-on-error-container">SLA Breaches</p>
+      <p id="kpi-breaches" class="font-display text-display-lg-mobile text-light-on-error-container tabular-nums mt-1">-</p>
     </div>
-    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md cinema-shadow">
-      <p id="kpi-evidence" class="font-headline text-headline-md text-light-primary tabular-nums">-</p>
+    <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md">
       <p class="font-label text-label-sm text-light-on-surface-variant">Evidence Items</p>
+      <p id="kpi-evidence" class="font-display text-display-lg-mobile text-light-on-surface tabular-nums mt-1">-</p>
     </div>
-    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-md cinema-shadow">
-      <p id="kpi-persons" class="font-headline text-headline-md text-light-primary tabular-nums">-</p>
+    <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-md">
       <p class="font-label text-label-sm text-light-on-surface-variant">Suspects/Witnesses</p>
+      <p id="kpi-persons" class="font-display text-display-lg-mobile text-light-on-surface tabular-nums mt-1">-</p>
     </div>
   </section>
 
   <!-- 3 Chart.js Hotspot Visualizations -->
   <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
-    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow">
-      <p class="font-mono text-mono-sm text-teal-accent">GROUP BY category_id</p>
-      <h3 class="font-title text-title-lg text-light-primary mb-gutter-md">Cases by Category</h3>
+    <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg">
+      <p class="font-mono text-mono-sm text-light-primary">GROUP BY category_id</p>
+      <h2 class="font-title text-title-lg text-light-on-surface mb-gutter-md">Cases by Category</h2>
       <div class="relative h-56"><canvas id="chart-category"></canvas></div>
     </div>
-    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow">
-      <p class="font-mono text-mono-sm text-teal-accent">GROUP BY status</p>
-      <h3 class="font-title text-title-lg text-light-primary mb-gutter-md">Status Distribution</h3>
+    <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg">
+      <p class="font-mono text-mono-sm text-light-primary">GROUP BY status</p>
+      <h2 class="font-title text-title-lg text-light-on-surface mb-gutter-md">Status Distribution</h2>
       <div class="relative h-56"><canvas id="chart-status"></canvas></div>
     </div>
-    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow">
-      <p class="font-mono text-mono-sm text-teal-accent">VW_STATION_PERFORMANCE_ANALYTICS</p>
-      <h3 class="font-title text-title-lg text-light-primary mb-gutter-md">Precinct Resolution %</h3>
+    <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg">
+      <p class="font-mono text-mono-sm text-light-primary">VW_STATION_PERFORMANCE_ANALYTICS</p>
+      <h2 class="font-title text-title-lg text-light-on-surface mb-gutter-md">Precinct Resolution %</h2>
       <div class="relative h-56"><canvas id="chart-station"></canvas></div>
     </div>
   </section>
 
-  <!-- Station Performance Matrix + Officer Active Load -->
-  <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-    <div class="lg:col-span-8 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow">
+  <!-- Station Performance Matrix & Officer Active Load -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+    <div class="lg:col-span-8 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg">
       <div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
         <div>
-          <h3 class="font-headline text-headline-md text-light-primary">Station Performance Matrix</h3>
+          <h2 class="font-title text-title-lg text-light-on-surface">Station Performance Matrix</h2>
           <p class="font-mono text-mono-sm text-light-on-surface-variant">SELECT * FROM vw_station_performance_analytics;</p>
         </div>
-        <span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm">4 Precincts</span>
+        <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">4 Precincts</span>
       </div>
       <div class="overflow-x-auto mt-gutter-md">
         <table class="w-full text-left border-collapse">
@@ -166,26 +95,26 @@
       </div>
     </div>
 
-    <div class="lg:col-span-4 space-y-gutter-md">
-      <div class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest cinema-shadow p-gutter-md flex items-center justify-between">
+    <div class="lg:col-span-4 space-y-gutter-sm">
+      <div class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex items-center justify-between">
         <div>
-          <p class="font-title text-title-lg text-light-primary">Officer Active Load</p>
-          <p class="font-body text-body-md text-light-on-surface-variant">Auto-maintained by SQL Triggers</p>
+          <p class="font-title text-title-lg text-light-on-surface">Officer Active Load</p>
+          <p class="font-body text-body-md text-light-on-surface-variant">Maintained by SQL Triggers</p>
         </div>
-        <span id="officer-count-badge" class="px-3 py-1 rounded-full bg-teal-container text-on-teal-container font-mono text-mono-sm">6 Officers</span>
+        <span id="officer-count-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm">6 Officers</span>
       </div>
       <div id="officer-load-grid" class="grid grid-cols-1 gap-gutter-sm"></div>
     </div>
   </section>
 
   <!-- SLA Breach Monitor -->
-  <section id="sla-breach-panel" class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-lg cinema-shadow">
+  <section id="sla-breach-panel" class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg">
     <div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
       <div>
-        <h3 class="font-headline text-headline-md text-light-primary">SLA Breach Monitor</h3>
-        <p class="font-mono text-mono-sm text-light-on-surface-variant">Unresolved cases exceeding category SLA window via vw_overdue_sla_cases</p>
+        <h2 class="font-title text-title-lg text-light-on-surface">Overdue SLA Breach Monitor</h2>
+        <p class="font-mono text-mono-sm text-light-on-surface-variant">SELECT * FROM vw_overdue_sla_cases ORDER BY hours_overdue DESC;</p>
       </div>
-      <span id="sla-monitor-badge" class="px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm tabular-nums">0 Overdue</span>
+      <span id="sla-monitor-badge" class="px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-mono text-mono-sm tabular-nums">0 Overdue</span>
     </div>
     <div id="sla-monitor-list" class="divide-y divide-light-outline-variant mt-gutter-sm"></div>
   </section>

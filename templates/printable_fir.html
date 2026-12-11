@@ -3,73 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ fir.fir_number }} — Official FIR Receipt &amp; Case Dossier | SentinelDB</title>
+  <title>{{ fir.fir_number }} — Official FIR Receipt &amp; Case Dossier | CivicShield</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Raleway:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Raleway', sans-serif; background: #FAF9FD; color: #1A1B1E; }
-    .font-headline { font-family: 'Playfair Display', serif; }
-    .font-mono { font-family: 'Spline Sans Mono', monospace; }
+    body { font-family: 'Inter', sans-serif; background: #F8FAFC; color: #0F172A; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
     @media print {
       .no-print { display: none !important; }
       body { background: #FFFFFF !important; }
-      .print-sheet { box-shadow: none !important; border: 1px solid #C4C6CF !important; }
+      .print-sheet { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
     }
   </style>
 </head>
 <body class="p-6 md:p-10">
   <div class="max-w-4xl mx-auto mb-6 flex items-center justify-between no-print">
-    <a href="/" class="px-4 py-2 rounded border border-[#C4C6CF] bg-white text-[#002046] text-sm font-semibold hover:bg-[#F4F3F7]">&larr; Back to SentinelDB</a>
-    <button onclick="window.print()" class="px-5 py-2 rounded bg-[#002046] text-white text-sm font-semibold hover:bg-[#1B365D]">Print / Export Official PDF</button>
+    <a href="/reports" class="px-4 py-2 rounded border border-[#E2E8F0] bg-white text-[#1E40AF] text-sm font-semibold hover:bg-[#F1F5F9]">&larr; Back to FIR Directory</a>
+    <button onclick="window.print()" class="px-5 py-2 rounded bg-[#1E40AF] text-white text-sm font-semibold hover:bg-[#1E3A8A]">Print / Export Official PDF</button>
   </div>
 
-  <article class="print-sheet max-w-4xl mx-auto bg-white border border-[#C4C6CF] rounded-xl p-8 md:p-10 shadow-lg space-y-6">
-    <header class="border-b-2 border-[#002046] pb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+  <article class="print-sheet max-w-4xl mx-auto bg-white border border-[#E2E8F0] rounded-lg p-8 md:p-10 shadow-lg space-y-6">
+    <header class="border-b-2 border-[#0F172A] pb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
       <div>
-        <p class="font-mono text-xs tracking-wider uppercase text-[#0F766E]">SentinelDB · Official First Information Report &amp; Forensic Dossier</p>
-        <h1 class="font-headline text-3xl text-[#002046] mt-1">{{ fir.fir_number }} — {{ fir.title }}</h1>
-        <p class="text-sm text-[#44474E] mt-1">{{ fir.station_name }} ({{ fir.jurisdiction_area }}, {{ fir.city }})</p>
+        <p class="font-mono text-xs tracking-wider uppercase text-[#1E40AF] font-semibold">CivicShield · Official First Information Report &amp; Forensic Dossier</p>
+        <h1 class="text-2xl font-bold text-[#0F172A] mt-1">{{ fir.fir_number }} — {{ fir.title }}</h1>
+        <p class="text-sm text-[#475569] mt-1">{{ fir.station_name }} ({{ fir.jurisdiction_area }}, {{ fir.city }})</p>
       </div>
       <div class="text-left sm:text-right shrink-0">
-        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#D7E0F5] text-[#002046]">{{ fir.status }}</span>
-        <p class="font-mono text-xs text-[#44474E] mt-2">Severity: <strong>{{ fir.severity_level }}</strong> (SLA {{ fir.sla_hours }}h)</p>
-        <p class="font-mono text-xs text-[#44474E]">Priority Score: {{ fir.priority_score }}/100</p>
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[#DBEAFE] text-[#1E3A8A]">{{ fir.status }}</span>
+        <p class="font-mono text-xs text-[#475569] mt-2">Severity: <strong>{{ fir.severity_level }}</strong> (SLA {{ fir.sla_hours }}h)</p>
+        <p class="font-mono text-xs text-[#475569]">Priority Score: {{ fir.priority_score }}/100</p>
       </div>
     </header>
 
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#FAF9FD] border border-[#E0E2EC] rounded-lg p-4 text-sm">
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded p-4 text-sm">
       <div>
-        <p><span class="font-semibold text-[#002046]">Crime Category:</span> {{ fir.category_name }}</p>
-        <p><span class="font-semibold text-[#002046]">Statutory Legal Section:</span> <span class="font-mono">{{ fir.ipc_bns_section }}</span></p>
-        <p><span class="font-semibold text-[#002046]">Incident Timestamp:</span> <span class="font-mono">{{ fir.incident_date }}</span></p>
-        <p><span class="font-semibold text-[#002046]">Location Address:</span> {{ fir.location_address }}</p>
+        <p><span class="font-semibold text-[#0F172A]">Crime Category:</span> {{ fir.category_name }}</p>
+        <p><span class="font-semibold text-[#0F172A]">Statutory Legal Section:</span> <span class="font-mono">{{ fir.ipc_bns_section }}</span></p>
+        <p><span class="font-semibold text-[#0F172A]">Incident Timestamp:</span> <span class="font-mono">{{ fir.incident_date }}</span></p>
+        <p><span class="font-semibold text-[#0F172A]">Location Address:</span> {{ fir.location_address }}</p>
       </div>
       <div>
-        <p><span class="font-semibold text-[#002046]">Complainant / Reporter:</span> {{ fir.reporter_name }} ({{ fir.reporter_email }})</p>
-        <p><span class="font-semibold text-[#002046]">Assigned Investigating Officer:</span> {{ fir.officer_name or 'Unassigned' }} {% if fir.badge_number %}[{{ fir.badge_number }}]{% endif %}</p>
-        <p><span class="font-semibold text-[#002046]">Filed At:</span> <span class="font-mono">{{ fir.created_at }}</span></p>
-        <p><span class="font-semibold text-[#002046]">SLA Status:</span> <span class="font-mono">{% if fir.hours_overdue and fir.hours_overdue > 0 %}+{{ fir.hours_overdue }}h OVERDUE{% else %}Within SLA ({{ fir.hours_elapsed }}h elapsed){% endif %}</span></p>
+        <p><span class="font-semibold text-[#0F172A]">Complainant / Reporter:</span> {{ fir.reporter_name }} ({{ fir.reporter_email }})</p>
+        <p><span class="font-semibold text-[#0F172A]">Assigned Officer:</span> {{ fir.officer_name or 'Unassigned' }} {% if fir.badge_number %}[{{ fir.badge_number }}]{% endif %}</p>
+        <p><span class="font-semibold text-[#0F172A]">Filed At:</span> <span class="font-mono">{{ fir.created_at }}</span></p>
+        <p><span class="font-semibold text-[#0F172A]">SLA Status:</span> <span class="font-mono">{% if fir.hours_overdue and fir.hours_overdue > 0 %}+{{ fir.hours_overdue }}h OVERDUE{% else %}Within SLA ({{ fir.hours_elapsed }}h elapsed){% endif %}</span></p>
       </div>
     </section>
 
     <section>
-      <h2 class="font-headline text-lg text-[#002046] border-b border-[#E0E2EC] pb-1 mb-2">1. Incident Narrative</h2>
-      <p class="text-sm leading-relaxed text-[#1A1B1E]">{{ fir.description }}</p>
+      <h2 class="text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-1 mb-2">1. Incident Narrative</h2>
+      <p class="text-sm leading-relaxed text-[#0F172A]">{{ fir.description }}</p>
     </section>
 
     <section>
-      <h2 class="font-headline text-lg text-[#002046] border-b border-[#E0E2EC] pb-1 mb-2">2. Suspects, Witnesses &amp; Victims ({{ persons|length }})</h2>
+      <h2 class="text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-1 mb-2">2. Suspects, Witnesses &amp; Victims ({{ persons|length }})</h2>
       {% if persons %}
       <table class="w-full text-left text-xs border-collapse">
         <thead>
-          <tr class="border-b border-[#C4C6CF] text-[#565F70] font-mono">
+          <tr class="border-b border-[#CBD5E1] text-[#475569] font-mono">
             <th class="py-2 pr-3">ROLE</th>
             <th class="py-2 pr-3">NAME / AGE</th>
             <th class="py-2 pr-3">CUSTODY</th>
             <th class="py-2">IDENTIFYING MARKS &amp; STATEMENT</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-[#E0E2EC]">
+        <tbody class="divide-y divide-[#E2E8F0]">
           {% for p in persons %}
           <tr>
             <td class="py-2 pr-3 font-semibold">{{ p.person_type }}</td>
@@ -81,64 +80,64 @@
         </tbody>
       </table>
       {% else %}
-      <p class="text-xs text-[#565F70]">No suspects, witnesses, or victims recorded yet.</p>
+      <p class="text-xs text-[#475569]">No suspects, witnesses, or victims recorded yet.</p>
       {% endif %}
     </section>
 
     <section>
-      <h2 class="font-headline text-lg text-[#002046] border-b border-[#E0E2EC] pb-1 mb-2">3. Forensic Evidence &amp; SHA-256 Cryptographic Hashes ({{ evidence_items|length }})</h2>
+      <h2 class="text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-1 mb-2">3. Forensic Evidence &amp; SHA-256 Cryptographic Hashes ({{ evidence_items|length }})</h2>
       {% if evidence_items %}
       <div class="space-y-3">
         {% for ev in evidence_items %}
-        <div class="border border-[#E0E2EC] rounded-lg p-3 bg-[#FAF9FD] text-xs">
+        <div class="border border-[#E2E8F0] rounded p-3 bg-[#F8FAFC] text-xs">
           <div class="flex flex-wrap justify-between gap-2">
-            <span class="font-semibold text-[#002046]">#{{ ev.evidence_id }} · {{ ev.title }} ({{ ev.evidence_type }})</span>
-            <span class="font-mono text-[#565F70]">{{ ev.original_filename }} · {{ ev.file_size_kb }} KB · {{ ev.collected_at }}</span>
+            <span class="font-semibold text-[#0F172A]">#{{ ev.evidence_id }} · {{ ev.title }} ({{ ev.evidence_type }})</span>
+            <span class="font-mono text-[#475569]">{{ ev.original_filename }} · {{ ev.file_size_kb }} KB · {{ ev.collected_at }}</span>
           </div>
-          <p class="font-mono text-[11px] text-[#0F766E] mt-1 break-all">SHA-256: {{ ev.sha256_hash }}</p>
-          {% if ev.description %}<p class="text-[#44474E] mt-1">{{ ev.description }}</p>{% endif %}
+          <p class="font-mono text-[11px] text-[#059669] mt-1 break-all">SHA-256: {{ ev.sha256_hash }}</p>
+          {% if ev.description %}<p class="text-[#475569] mt-1">{{ ev.description }}</p>{% endif %}
         </div>
         {% endfor %}
       </div>
       {% else %}
-      <p class="text-xs text-[#565F70]">No digital or forensic evidence attached yet.</p>
+      <p class="text-xs text-[#475569]">No digital or forensic evidence attached yet.</p>
       {% endif %}
     </section>
 
     <section>
-      <h2 class="font-headline text-lg text-[#002046] border-b border-[#E0E2EC] pb-1 mb-2">4. Chain of Custody Logs ({{ custody_logs|length }})</h2>
+      <h2 class="text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-1 mb-2">4. Chain of Custody Logs ({{ custody_logs|length }})</h2>
       {% if custody_logs %}
       <ul class="space-y-1 text-xs">
         {% for c in custody_logs %}
-        <li class="flex flex-wrap justify-between border-b border-[#F4F3F7] py-1">
+        <li class="flex flex-wrap justify-between border-b border-[#F1F5F9] py-1">
           <span><strong>{{ c.action }}</strong> — {{ c.evidence_title }} ({{ c.handler_name or 'System' }} {{ '[' + c.badge_number + ']' if c.badge_number else '' }}): {{ c.remarks or '' }}</span>
-          <span class="font-mono text-[#565F70]">{{ c.logged_at }}</span>
+          <span class="font-mono text-[#475569]">{{ c.logged_at }}</span>
         </li>
         {% endfor %}
       </ul>
       {% else %}
-      <p class="text-xs text-[#565F70]">No custody transfers logged.</p>
+      <p class="text-xs text-[#475569]">No custody transfers logged.</p>
       {% endif %}
     </section>
 
     <section>
-      <h2 class="font-headline text-lg text-[#002046] border-b border-[#E0E2EC] pb-1 mb-2">5. Investigation &amp; SQL Trigger Audit Trail ({{ inv_logs|length }})</h2>
+      <h2 class="text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-1 mb-2">5. Investigation &amp; SQL Trigger Audit Trail ({{ inv_logs|length }})</h2>
       {% if inv_logs %}
       <ul class="space-y-1 text-xs">
         {% for l in inv_logs %}
-        <li class="flex flex-wrap justify-between border-b border-[#F4F3F7] py-1">
+        <li class="flex flex-wrap justify-between border-b border-[#F1F5F9] py-1">
           <span><strong>{{ l.action_taken }}</strong> ({{ l.previous_status or 'NEW' }} &rarr; {{ l.new_status }}) · {{ l.officer_name or 'Duty System' }}: {{ l.remarks or '' }}</span>
-          <span class="font-mono text-[#565F70]">{{ l.updated_at }}</span>
+          <span class="font-mono text-[#475569]">{{ l.updated_at }}</span>
         </li>
         {% endfor %}
       </ul>
       {% else %}
-      <p class="text-xs text-[#565F70]">No status transitions logged yet.</p>
+      <p class="text-xs text-[#475569]">No status transitions logged yet.</p>
       {% endif %}
     </section>
 
-    <footer class="pt-4 border-t border-[#C4C6CF] flex justify-between text-[11px] font-mono text-[#565F70]">
-      <span>Generated by SentinelDB 9-Table 3NF Engine</span>
+    <footer class="pt-4 border-t border-[#E2E8F0] flex justify-between text-[11px] font-mono text-[#475569]">
+      <span>Generated by CivicShield 9-Table 3NF Engine</span>
       <span>Document Authentic · Verified SQLite Archive</span>
     </footer>
   </article>

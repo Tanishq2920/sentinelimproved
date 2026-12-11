@@ -22,8 +22,9 @@ env/
 static/uploads/evidence/*
 !static/uploads/evidence/.gitkeep
 
-# OS / IDE clutter
+# OS / IDE clutter & archives
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+*.zip

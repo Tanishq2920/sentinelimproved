@@ -34,19 +34,19 @@
     const container = document.getElementById('toast-container');
     if (!container) return;
     const colors = {
-      info: 'bg-light-primary text-light-on-primary border-light-primary',
-      success: 'bg-emerald-accent text-white border-emerald-accent',
+      info: 'bg-sidebar text-on-sidebar border-sidebar',
+      success: 'bg-emerald text-white border-emerald',
       error: 'bg-light-error text-white border-light-error',
-      warn: 'bg-amber-accent text-white border-amber-accent',
+      warn: 'bg-amber text-white border-amber',
     };
     const el = document.createElement('div');
-    el.className = `sentinel-toast px-gutter-md py-gutter-sm rounded-lg border shadow-lg font-body text-body-md ${colors[type] || colors.info}`;
+    el.className = `sentinel-toast px-gutter-md py-gutter-sm rounded border shadow-lg font-body text-body-md ${colors[type] || colors.info}`;
     el.textContent = message;
     container.appendChild(el);
     setTimeout(() => {
       el.style.opacity = '0';
       el.style.transform = 'translateY(8px)';
-      setTimeout(() => el.remove(), 240);
+      setTimeout(() => el.remove(), 220);
     }, 3400);
   }
 
@@ -67,19 +67,19 @@
   function severityBadgeClass(sev) {
     if (sev === 'Critical') return 'bg-light-error-container text-light-on-error-container';
     if (sev === 'High') return 'bg-amber-container text-on-amber-container';
-    if (sev === 'Medium') return 'bg-light-secondary-container text-light-on-secondary-container';
-    return 'bg-light-surface-container-high text-light-on-surface-variant';
+    if (sev === 'Medium') return 'bg-light-primary-container text-light-on-primary-container';
+    return 'bg-light-secondary-container text-light-on-secondary-container';
   }
 
   function statusBadgeClass(st) {
     if (st === 'Resolved' || st === 'Closed') return 'bg-emerald-container text-on-emerald-container';
     if (st === 'Pending') return 'bg-amber-container text-on-amber-container';
-    if (st === 'Charge Sheet Filed') return 'bg-light-secondary-container text-light-primary';
-    return 'bg-teal-container text-on-teal-container';
+    if (st === 'Charge Sheet Filed') return 'bg-light-primary-container text-light-on-primary-container';
+    return 'bg-light-secondary-container text-light-on-secondary-container';
   }
 
   // ========================================================================
-  // Shared Session, Header Switcher & Global Modals
+  // Shared Session, Header/Sidebar Switcher & Global Modals
   // ========================================================================
   function applyActiveUserUI() {
     const u = state.user;
@@ -95,15 +95,15 @@
     }
 
     const navPill = document.getElementById('nav-role-pill');
-    if (navPill) navPill.textContent = u.role.toUpperCase();
+    if (navPill) {
+      const label = u.role.charAt(0).toUpperCase() + u.role.slice(1);
+      navPill.textContent = label;
+    }
 
     const gLabel = document.getElementById('global-persona-label');
-    const gEmail = document.getElementById('global-persona-email');
     if (gLabel) {
-      const sub = u.badge_number ? `${u.badge_number} · ${u.station_name || ''}` : (u.role === 'admin' ? 'Command HQ' : 'Citizen Portal');
-      gLabel.textContent = `${u.full_name} (${u.role.toUpperCase()}) · ${sub}`;
+      gLabel.textContent = `${u.full_name} · Verified`;
     }
-    if (gEmail) gEmail.textContent = u.email;
 
     const officerRow = document.getElementById('new-fir-officer-row');
     if (officerRow) officerRow.classList.toggle('hidden', u.role === 'citizen');
@@ -136,6 +136,33 @@
   }
 
   function bindGlobalEvents() {
+    // Mobile sidebar drawer
+    const sidebar = document.getElementById('app-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+      sidebar?.classList.remove('-translate-x-full');
+      backdrop?.classList.remove('hidden');
+    });
+    backdrop?.addEventListener('click', () => {
+      sidebar?.classList.add('-translate-x-full');
+      backdrop?.classList.add('hidden');
+    });
+
+    // Global Top Bar FIR search
+    document.getElementById('global-search-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = (document.getElementById('global-fir-search')?.value || '').trim();
+      if (PAGE === 'reports') {
+        const localInput = document.getElementById('fir-search-input');
+        if (localInput) {
+          localInput.value = q;
+          loadReportsTable();
+        }
+      } else {
+        window.location.href = `/reports${q ? `?q=${encodeURIComponent(q)}` : ''}`;
+      }
+    });
+
     document.getElementById('role-select')?.addEventListener('change', (e) => {
       switchPersona(e.target.value).catch((err) => showToast(err.message, 'error'));
     });
@@ -171,7 +198,7 @@
           const lbl = document.getElementById(`ev-verify-status-${evId}`);
           if (lbl) {
             lbl.textContent = res.verified ? 'HASH MATCHED' : 'TAMPERED / MISSING';
-            lbl.className = `font-mono text-[11px] ${res.verified ? 'text-emerald-accent font-semibold' : 'text-light-error font-semibold'}`;
+            lbl.className = `font-mono text-[11px] ${res.verified ? 'text-on-emerald-container font-semibold' : 'text-light-error font-semibold'}`;
           }
           showToast(res.message, res.verified ? 'success' : 'error');
         } catch (err) {
@@ -232,8 +259,8 @@
     document.querySelectorAll('.dossier-tab-btn').forEach((b) => {
       const active = b.getAttribute('data-dossier-tab') === state.activeDossierTab;
       b.className = active
-        ? 'dossier-tab-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm'
-        : 'dossier-tab-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm';
+        ? 'dossier-tab-btn px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm'
+        : 'dossier-tab-btn px-gutter-md py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm';
     });
 
     const body = document.getElementById('dossier-modal-body');
@@ -247,7 +274,7 @@
       ).join('');
 
       body.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded-lg p-gutter-md border border-light-outline-variant">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md bg-light-background rounded p-gutter-md border border-light-outline-variant">
           <div class="space-y-1">
             <p><strong>Category:</strong> ${esc(r.category_name)} (${esc(r.ipc_bns_section)})</p>
             <p><strong>Station:</strong> ${esc(r.station_name)} (${esc(r.jurisdiction_area)})</p>
@@ -261,13 +288,13 @@
             <p><strong>Filed:</strong> <span class="font-mono text-mono-sm">${esc(r.created_at)}</span></p>
           </div>
         </div>
-        <div class="p-gutter-md rounded-lg border border-light-outline-variant bg-white">
+        <div class="p-gutter-md rounded border border-light-outline-variant bg-white">
           <p class="font-label text-label-sm text-light-primary mb-1">Incident Narrative</p>
           <p class="text-light-on-surface leading-relaxed">${esc(r.description)}</p>
         </div>
         ${canManage ? `
-        <form id="dossier-update-form" class="p-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low space-y-gutter-sm">
-          <p class="font-label text-label-sm text-teal-accent">Officer / Admin Case Action (Fires SQL Triggers)</p>
+        <form id="dossier-update-form" class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low space-y-gutter-sm">
+          <p class="font-label text-label-sm text-light-primary">Officer / Admin Case Action (Fires SQL Triggers)</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
             <select id="dossier-status-select" class="w-full rounded border border-light-outline-variant bg-white px-2 py-1.5 text-body-md">
               ${statuses.map((s) => `<option value="${s}" ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}
@@ -306,7 +333,7 @@
         const isImg = (ev.mime_type || '').startsWith('image/');
         const fileUrl = `/static/${ev.file_path}`;
         return `
-          <div class="p-gutter-md rounded-lg border border-light-outline-variant bg-white flex flex-col sm:flex-row gap-gutter-md justify-between">
+          <div class="p-gutter-md rounded border border-light-outline-variant bg-white flex flex-col sm:flex-row gap-gutter-md justify-between">
             <div class="flex gap-gutter-md">
               ${isImg ? `
                 <button type="button" class="open-lightbox-btn shrink-0 w-28 h-20 rounded overflow-hidden border border-light-outline-variant" data-img="${esc(fileUrl)}" data-title="${esc(ev.title)}" data-meta="${esc(ev.evidence_type)} · ${ev.file_size_kb} KB" data-hash="${esc(ev.sha256_hash)}">
@@ -317,9 +344,9 @@
                   <span class="font-mono text-[10px]">OPEN FILE</span>
                 </a>`}
               <div class="space-y-1">
-                <p class="font-title text-light-primary font-semibold">${esc(ev.title)} <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-xs">${esc(ev.evidence_type)}</span></p>
+                <p class="font-title text-light-on-surface font-semibold">${esc(ev.title)} <span class="px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-xs">${esc(ev.evidence_type)}</span></p>
                 <p class="text-xs text-light-on-surface-variant">${esc(ev.description || ev.original_filename)} · ${ev.file_size_kb} KB</p>
-                <p class="font-mono text-[11px] text-teal-accent break-all">SHA-256: ${esc(ev.sha256_hash)}</p>
+                <p class="font-mono text-[11px] text-on-emerald-container break-all">SHA-256: ${esc(ev.sha256_hash)}</p>
               </div>
             </div>
             <div class="flex sm:flex-col items-end justify-between gap-2 shrink-0">
@@ -330,8 +357,8 @@
       }).join('') || '<p class="text-light-on-surface-variant">No evidence uploaded yet.</p>';
 
       body.innerHTML = `
-        <form id="dossier-upload-ev-form" class="p-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low space-y-2" enctype="multipart/form-data">
-          <p class="font-label text-label-sm text-teal-accent">Upload Evidence (.jpg, .png, .webp, .pdf)</p>
+        <form id="dossier-upload-ev-form" class="p-gutter-md rounded border border-light-outline-variant bg-light-surface-container-low space-y-2" enctype="multipart/form-data">
+          <p class="font-label text-label-sm text-light-primary">Upload Evidence (.jpg, .png, .webp, .pdf)</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <select name="evidence_type" class="rounded border border-light-outline-variant bg-white px-2 py-1 text-body-md">
               <option value="Crime Scene Photo">Crime Scene Photo</option>
@@ -365,13 +392,13 @@
       });
     } else if (state.activeDossierTab === 'persons') {
       body.innerHTML = (d.persons || []).map((p) => `
-        <div class="p-gutter-md rounded-lg border border-light-outline-variant bg-white flex justify-between gap-2">
+        <div class="p-gutter-md rounded border border-light-outline-variant bg-white flex justify-between gap-2">
           <div>
-            <span class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm">${esc(p.person_type)}</span>
-            <strong class="ml-2 text-light-primary">${esc(p.full_name)}</strong>
+            <span class="px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">${esc(p.person_type)}</span>
+            <strong class="ml-2 text-light-on-surface">${esc(p.full_name)}</strong>
             <p class="text-xs text-light-on-surface-variant mt-1">Marks: ${esc(p.identifying_marks || 'None')} · ${esc(p.statement_or_notes || '')}</p>
           </div>
-          <span class="self-start px-2 py-0.5 rounded-full bg-light-surface-container font-mono text-mono-sm">${esc(p.custody_status)}</span>
+          <span class="self-start px-2 py-0.5 rounded-full bg-light-surface-container-low font-mono text-mono-sm">${esc(p.custody_status)}</span>
         </div>
       `).join('') || '<p class="text-light-on-surface-variant">No suspects or witnesses linked.</p>';
     } else if (state.activeDossierTab === 'logs') {
@@ -385,7 +412,7 @@
           <span><strong>${esc(c.action)}</strong> — ${esc(c.evidence_title)} (${esc(c.handler_name || 'System')}): ${esc(c.remarks || '')}</span>
           <span class="font-mono text-light-on-surface-variant">${esc(c.logged_at)}</span>
         </div>`).join('') || '<p class="text-xs text-light-on-surface-variant">No custody logs.</p>';
-      body.innerHTML = `<div class="space-y-2"><h4 class="font-title font-semibold text-light-primary">Investigation Audit Trail</h4>${invHtml}</div><div class="space-y-2 pt-2"><h4 class="font-title font-semibold text-light-primary">Chain of Custody Trail</h4>${custHtml}</div>`;
+      body.innerHTML = `<div class="space-y-2"><h4 class="font-title font-semibold text-light-on-surface">Investigation Audit Trail</h4>${invHtml}</div><div class="space-y-2 pt-2"><h4 class="font-title font-semibold text-light-on-surface">Chain of Custody Trail</h4>${custHtml}</div>`;
     }
   }
 
@@ -397,14 +424,14 @@
     document.getElementById('auth-tab-login')?.addEventListener('click', () => {
       document.getElementById('auth-login-form')?.classList.remove('hidden');
       document.getElementById('auth-register-form')?.classList.add('hidden');
-      document.getElementById('auth-tab-login').className = 'flex-1 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm';
-      document.getElementById('auth-tab-register').className = 'flex-1 py-2 rounded text-light-on-surface-variant font-label text-label-sm';
+      document.getElementById('auth-tab-login').className = 'flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm';
+      document.getElementById('auth-tab-register').className = 'flex-1 py-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm';
     });
     document.getElementById('auth-tab-register')?.addEventListener('click', () => {
       document.getElementById('auth-login-form')?.classList.add('hidden');
       document.getElementById('auth-register-form')?.classList.remove('hidden');
-      document.getElementById('auth-tab-register').className = 'flex-1 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm';
-      document.getElementById('auth-tab-login').className = 'flex-1 py-2 rounded text-light-on-surface-variant font-label text-label-sm';
+      document.getElementById('auth-tab-register').className = 'flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm';
+      document.getElementById('auth-tab-login').className = 'flex-1 py-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm';
     });
 
     document.getElementById('auth-login-form')?.addEventListener('submit', async (e) => {
@@ -455,14 +482,14 @@
     const featured = state.personas.slice(0, 8);
     grid.innerHTML = featured.map((p) => {
       const isActive = state.user && p.user_id === state.user.user_id;
-      const badgeCls = p.role === 'admin' ? 'bg-light-error-container text-light-on-error-container' : (p.role === 'officer' ? 'bg-teal-container text-on-teal-container' : 'bg-amber-container text-on-amber-container');
+      const badgeCls = p.role === 'admin' ? 'bg-light-error-container text-light-on-error-container' : (p.role === 'officer' ? 'bg-light-primary-container text-light-on-primary-container' : 'bg-amber-container text-on-amber-container');
       return `
-        <button type="button" data-quick-persona="${p.user_id}" class="text-left p-gutter-md rounded-xl border transition-all ${isActive ? 'border-light-primary bg-light-secondary-container/40 ring-2 ring-light-primary/20' : 'border-light-outline-variant bg-light-surface-container-low hover:border-light-primary'}">
+        <button type="button" data-quick-persona="${p.user_id}" class="text-left p-gutter-md rounded border transition-all ${isActive ? 'border-light-primary bg-light-primary-container/25 ring-2 ring-light-primary/20' : 'border-light-outline-variant bg-light-background hover:border-light-primary'}">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="px-2 py-0.5 rounded-full font-mono text-mono-sm ${badgeCls}">${esc(p.role.toUpperCase())}</span>
-            ${isActive ? '<span class="font-mono text-mono-sm text-emerald-accent font-semibold">ACTIVE</span>' : ''}
+            ${isActive ? '<span class="font-mono text-mono-sm text-on-emerald-container font-semibold">ACTIVE</span>' : ''}
           </div>
-          <p class="font-title text-title-lg text-light-primary">${esc(p.full_name)}</p>
+          <p class="font-title text-title-lg text-light-on-surface">${esc(p.full_name)}</p>
           <p class="font-mono text-mono-sm text-light-on-surface-variant">${esc(p.email)}</p>
           <p class="text-xs text-light-on-surface-variant mt-1">${esc(p.badge_number ? `${p.badge_number} · ${p.station_name}` : 'Citizen Portal User')}</p>
         </button>
@@ -481,16 +508,6 @@
   // PAGE 2: Overview & Analytics Dashboard (/dashboard)
   // ========================================================================
   function initDashboardPage() {
-    const stage = document.getElementById('hero-3d-stage');
-    if (stage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      stage.addEventListener('mousemove', (e) => {
-        const rect = stage.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        stage.style.transform = `rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg)`;
-      });
-      stage.addEventListener('mouseleave', () => { stage.style.transform = 'rotateX(0deg) rotateY(0deg)'; });
-    }
     return loadDashboardAnalytics();
   }
 
@@ -501,12 +518,6 @@
     const tc = data.table_counts || {};
     const overdue = data.overdue_count || 0;
     const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-
-    setText('hero-kpi-total', k.total_firs ?? 0);
-    setText('hero-kpi-active', k.active_firs ?? 0);
-    setText('hero-kpi-resolved', k.resolved_firs ?? 0);
-    setText('hero-kpi-overdue', overdue);
-    setText('hero-overdue-pill', `${overdue} Overdue`);
 
     setText('kpi-total-firs', k.total_firs ?? 0);
     setText('kpi-pending', k.pending_firs ?? 0);
@@ -528,13 +539,6 @@
       }
     }
 
-    if (data.overdue_cases?.length) {
-      const top = data.overdue_cases[0];
-      setText('hero-top-breach-fir', `${top.fir_number} · ${top.severity_level}`);
-      setText('hero-top-breach-title', `${top.title} · ${top.officer_name}`);
-      setText('hero-top-breach-hours', `+${top.hours_overdue}h`);
-    }
-
     renderDashboardCharts(data);
     renderStationMatrix(data);
     renderOfficerLoad(data);
@@ -543,8 +547,8 @@
 
   function renderDashboardCharts(data) {
     if (typeof Chart === 'undefined') return;
-    Chart.defaults.font.family = '"Raleway", sans-serif';
-    Chart.defaults.color = '#44474E';
+    Chart.defaults.font.family = '"Inter", sans-serif';
+    Chart.defaults.color = '#475569';
 
     const catCtx = document.getElementById('chart-category');
     if (catCtx) {
@@ -555,11 +559,11 @@
         data: {
           labels: cats.map((c) => c.category_name.split(' ')[0]),
           datasets: [
-            { label: 'Total', data: cats.map((c) => c.total_cases), backgroundColor: '#0F766E', borderRadius: 4 },
-            { label: 'Resolved', data: cats.map((c) => c.resolved_cases), backgroundColor: '#047857', borderRadius: 4 },
+            { label: 'Total', data: cats.map((c) => c.total_cases), backgroundColor: '#1E40AF', borderRadius: 4 },
+            { label: 'Resolved', data: cats.map((c) => c.resolved_cases), backgroundColor: '#059669', borderRadius: 4 },
           ],
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
       });
     }
 
@@ -567,14 +571,14 @@
     if (stCtx) {
       if (state.charts.status) state.charts.status.destroy();
       const sts = data.by_status || [];
-      const palette = ['#0F766E', '#047857', '#B45309', '#002046', '#996F3A', '#565F70'];
+      const palette = ['#1E40AF', '#059669', '#D97706', '#0F172A', '#64748B', '#DC2626'];
       state.charts.status = new Chart(stCtx, {
         type: 'doughnut',
         data: {
           labels: sts.map((s) => s.status),
           datasets: [{ data: sts.map((s) => s.count), backgroundColor: sts.map((_, i) => palette[i % palette.length]), borderWidth: 2, borderColor: '#FFFFFF' }],
         },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } },
       });
     }
 
@@ -586,7 +590,7 @@
         type: 'bar',
         data: {
           labels: stns.map((s) => s.station_name.split(' ')[0]),
-          datasets: [{ label: 'Resolution %', data: stns.map((s) => s.resolution_rate_pct), backgroundColor: '#002046', borderRadius: 4 }],
+          datasets: [{ label: 'Resolution %', data: stns.map((s) => s.resolution_rate_pct), backgroundColor: '#0F172A', borderRadius: 4 }],
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } },
       });
@@ -599,18 +603,18 @@
     tbody.innerHTML = (data.station_stats || []).map((s) => `
       <tr>
         <td class="py-3 pr-4">
-          <p class="font-title text-light-primary">${esc(s.station_name)}</p>
+          <p class="font-title text-light-on-surface">${esc(s.station_name)}</p>
           <p class="text-label-sm text-light-on-surface-variant">${esc(s.jurisdiction_area)}</p>
         </td>
         <td class="py-3 px-2 text-right font-mono tabular-nums">${s.total_cases}</td>
-        <td class="py-3 px-2 text-right font-mono tabular-nums ${s.critical_cases > 0 ? 'text-light-error' : ''}">${s.critical_cases}</td>
-        <td class="py-3 px-2 text-right font-mono tabular-nums text-teal-accent">${s.active_cases}</td>
-        <td class="py-3 px-2 text-right font-mono tabular-nums text-emerald-accent">${s.resolved_cases}</td>
+        <td class="py-3 px-2 text-right font-mono tabular-nums ${s.critical_cases > 0 ? 'text-light-error font-semibold' : ''}">${s.critical_cases}</td>
+        <td class="py-3 px-2 text-right font-mono tabular-nums text-light-primary">${s.active_cases}</td>
+        <td class="py-3 px-2 text-right font-mono tabular-nums text-emerald">${s.resolved_cases}</td>
         <td class="py-3 px-2 text-right font-mono tabular-nums">${s.avg_workload}</td>
         <td class="py-3 pl-4">
           <div class="flex items-center gap-2">
-            <div class="w-20 h-2 rounded-full bg-light-surface-container-high overflow-hidden">
-              <div class="h-full ${s.resolution_rate_pct >= 50 ? 'bg-emerald-accent' : 'bg-teal-accent'} rounded-full" style="width: ${s.resolution_rate_pct}%;"></div>
+            <div class="w-20 h-2 rounded-full bg-light-surface-container-low overflow-hidden">
+              <div class="h-full ${s.resolution_rate_pct >= 50 ? 'bg-emerald' : 'bg-light-primary'} rounded-full" style="width: ${s.resolution_rate_pct}%;"></div>
             </div>
             <span class="font-mono text-mono-sm tabular-nums">${s.resolution_rate_pct}%</span>
           </div>
@@ -626,12 +630,12 @@
     if (badge) badge.textContent = `${list.length} Officers`;
     if (!grid) return;
     grid.innerHTML = list.map((o) => `
-      <div class="p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant cinema-shadow">
+      <div class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
         <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="font-body text-label-lg text-light-primary">${esc(o.full_name)}</span>
-          <span class="font-mono text-mono-sm text-teal-accent">${esc(o.badge_number)}</span>
+          <span class="font-label text-label-lg text-light-on-surface">${esc(o.full_name)}</span>
+          <span class="font-mono text-mono-sm text-light-primary">${esc(o.badge_number)}</span>
         </div>
-        <p class="font-body text-body-md text-light-on-surface-variant">${esc(o.station_name)} · <strong class="text-light-primary">${o.active_case_count} active</strong>, ${o.resolved_count} resolved</p>
+        <p class="font-body text-body-md text-light-on-surface-variant">${esc(o.station_name)} · <strong class="text-light-on-surface">${o.active_case_count} active</strong>, ${o.resolved_count} resolved</p>
       </div>
     `).join('');
   }
@@ -661,13 +665,21 @@
           <button type="button" data-inspect-id="${c.report_id}" class="inspect-fir-btn px-3 py-1 rounded bg-light-error-container text-light-on-error-container font-label text-label-sm">Inspect</button>
         </div>
       </div>
-    `).join('') || '<p class="py-4 text-emerald-accent">All open cases are within statutory SLA thresholds.</p>';
+    `).join('') || '<p class="py-4 text-on-emerald-container">All open cases are within statutory SLA thresholds.</p>';
   }
 
   // ========================================================================
   // PAGE 3: FIR Directory (/reports)
   // ========================================================================
   function initReportsPage() {
+    const urlQ = new URLSearchParams(window.location.search).get('q');
+    if (urlQ) {
+      const inp = document.getElementById('fir-search-input');
+      const gInp = document.getElementById('global-fir-search');
+      if (inp) inp.value = urlQ;
+      if (gInp) gInp.value = urlQ;
+    }
+
     const stnFilter = document.getElementById('fir-station-filter');
     if (stnFilter) {
       stnFilter.innerHTML = '<option value="ALL">All Stations</option>' +
@@ -683,8 +695,8 @@
         document.querySelectorAll('.scope-pill').forEach((b) => {
           const active = b.getAttribute('data-scope') === state.scope;
           b.className = active
-            ? 'scope-pill px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm'
-            : 'scope-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm';
+            ? 'scope-pill px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm'
+            : 'scope-pill px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-background text-light-on-surface-variant font-label text-label-sm';
         });
         loadReportsTable();
       });
@@ -716,7 +728,7 @@
     const data = await apiFetch(`/api/reports?${params.toString()}`);
     state.reports = data.reports || [];
     const countEl = document.getElementById('fir-record-count');
-    if (countEl) countEl.innerHTML = `Showing ${state.reports.length} records via <span class="text-teal-accent">vw_full_fir_summary</span>`;
+    if (countEl) countEl.innerHTML = `Showing ${state.reports.length} records via <span class="text-light-primary">vw_full_fir_summary</span>`;
     const tbody = document.getElementById('fir-workspace-tbody');
     if (!tbody) return;
     if (state.reports.length === 0) {
@@ -725,12 +737,12 @@
     }
     tbody.innerHTML = state.reports.map((r) => {
       const overdueTag = r.hours_overdue > 0 ? `<span class="font-mono text-mono-sm text-light-error">+${r.hours_overdue}h SLA</span>` : `<span class="font-mono text-mono-sm text-light-on-surface-variant">P${r.priority_score}</span>`;
-      const officerLabel = r.officer_name ? `${esc(r.officer_name)} <span class="font-mono text-mono-sm text-light-on-surface-variant">[${esc(r.badge_number)}]</span>` : '<span class="text-amber-accent font-label text-label-sm">Unassigned</span>';
+      const officerLabel = r.officer_name ? `${esc(r.officer_name)} <span class="font-mono text-mono-sm text-light-on-surface-variant">[${esc(r.badge_number)}]</span>` : '<span class="text-amber font-label text-label-sm">Unassigned</span>';
       return `
-        <tr class="hover:bg-light-surface-container-low/50">
+        <tr class="hover:bg-light-background/80">
           <td class="py-3 pr-4">
             <div class="flex flex-col gap-1">
-              <span class="font-mono text-mono-md text-light-primary">${esc(r.fir_number)}</span>
+              <span class="font-mono text-mono-md text-light-primary font-semibold">${esc(r.fir_number)}</span>
               <div class="flex items-center gap-1"><span class="px-2 py-0.5 rounded-full font-label text-label-sm ${severityBadgeClass(r.severity_level)}">${esc(r.severity_level)}</span>${overdueTag}</div>
             </div>
           </td>
@@ -740,7 +752,7 @@
           <td class="py-3 px-2 text-light-on-surface-variant">${officerLabel}</td>
           <td class="py-3 px-2"><span class="inline-block px-2 py-0.5 rounded-full font-label text-label-sm ${statusBadgeClass(r.status)}">${esc(r.status)}</span></td>
           <td class="py-3 pl-4 text-right whitespace-nowrap space-x-1">
-            <button type="button" data-inspect-id="${r.report_id}" class="inspect-fir-btn px-3 py-1 rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary font-label text-label-sm hover:bg-light-secondary-container">Dossier</button>
+            <button type="button" data-inspect-id="${r.report_id}" class="inspect-fir-btn px-3 py-1 rounded bg-light-background border border-light-outline-variant text-light-primary font-label text-label-sm hover:bg-light-primary-container">Dossier</button>
             <a href="/reports/${r.report_id}/print" target="_blank" class="px-2 py-1 rounded border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm hover:text-light-primary">Print</a>
           </td>
         </tr>`;
@@ -769,13 +781,13 @@
     const dzLabel = document.getElementById('fir-dropzone-label');
     if (fileInput && dropzone && dzLabel) {
       fileInput.addEventListener('change', () => {
-        dzLabel.textContent = fileInput.files[0] ? `Attached: ${fileInput.files[0].name}` : 'Drag & drop photo/PDF here, or click to browse';
+        dzLabel.textContent = fileInput.files[0] ? `Attached: ${fileInput.files[0].name}` : 'Drag & drop evidence files here';
       });
-      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-teal-accent', 'bg-teal-container/20'); });
-      dropzone.addEventListener('dragleave', () => { dropzone.classList.remove('border-teal-accent', 'bg-teal-container/20'); });
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-light-primary', 'bg-light-primary-container/20'); });
+      dropzone.addEventListener('dragleave', () => { dropzone.classList.remove('border-light-primary', 'bg-light-primary-container/20'); });
       dropzone.addEventListener('drop', (e) => {
         e.preventDefault();
-        dropzone.classList.remove('border-teal-accent', 'bg-teal-container/20');
+        dropzone.classList.remove('border-light-primary', 'bg-light-primary-container/20');
         if (e.dataTransfer.files.length) {
           fileInput.files = e.dataTransfer.files;
           dzLabel.textContent = `Attached: ${e.dataTransfer.files[0].name}`;
@@ -789,8 +801,11 @@
         const data = await apiFetch('/api/reports', { method: 'POST', body: new FormData(e.target) });
         const rep = data.report;
         showToast(`Filed ${rep.fir_number} successfully`, 'success');
+        const msgEl = document.getElementById('submit-fir-msg');
+        if (msgEl) msgEl.textContent = `Assigned ${rep.fir_number} · Database & SHA-256 evidence sealed.`;
+
         e.target.reset();
-        if (dzLabel) dzLabel.textContent = 'Drag & drop photo/PDF here, or click to browse';
+        if (dzLabel) dzLabel.textContent = 'Drag & drop evidence files here';
 
         const receipt = document.getElementById('filed-fir-receipt');
         if (receipt) {
@@ -799,6 +814,25 @@
           document.getElementById('receipt-fir-title').textContent = `${rep.title} · ${rep.station_name}`;
           document.getElementById('receipt-print-link').href = `/reports/${rep.report_id}/print`;
           document.getElementById('receipt-inspect-btn').onclick = () => openDossierById(rep.report_id);
+        }
+
+        // Refresh attached evidence preview if dossier has evidence
+        const dossier = await apiFetch(`/api/reports/${rep.report_id}`);
+        if (dossier.evidence && dossier.evidence.length > 0) {
+          const prev = document.getElementById('file-fir-evidence-preview');
+          if (prev) {
+            prev.innerHTML = dossier.evidence.map((ev) => `
+              <div class="p-gutter-sm rounded border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  ${(ev.mime_type || '').startsWith('image/') ? `<img src="/static/${esc(ev.file_path)}" alt="${esc(ev.title)}" class="w-12 h-10 object-cover rounded-sm border border-light-outline-variant">` : '<span class="material-symbols-outlined text-light-primary">description</span>'}
+                  <div>
+                    <p class="font-label text-label-lg text-light-on-surface">${esc(ev.original_filename)}</p>
+                    <p class="font-mono text-mono-sm text-on-emerald-container">SHA-256: ${esc(ev.sha256_hash.slice(0, 12))}...${esc(ev.sha256_hash.slice(-6))}</p>
+                  </div>
+                </div>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-label text-label-sm">Verified</span>
+              </div>`).join('');
+          }
         }
       } catch (err) {
         showToast(err.message, 'error');
@@ -921,9 +955,9 @@
     qEl.innerHTML = list.map((r) => {
       const active = r.report_id === state.workbenchReportId;
       return `
-        <button type="button" data-wb-case="${r.report_id}" class="w-full text-left p-gutter-sm rounded-lg border transition-colors ${active ? 'border-light-primary bg-light-secondary-container/50' : 'border-light-outline-variant bg-light-surface-container-low hover:border-light-primary'}">
+        <button type="button" data-wb-case="${r.report_id}" class="w-full text-left p-gutter-sm rounded border transition-colors ${active ? 'border-light-primary bg-light-primary-container/30' : 'border-light-outline-variant bg-light-background hover:border-light-primary'}">
           <div class="flex items-center justify-between gap-1">
-            <span class="font-mono text-mono-sm text-light-primary">${esc(r.fir_number)}</span>
+            <span class="font-mono text-mono-sm text-light-primary font-semibold">${esc(r.fir_number)}</span>
             <span class="px-2 py-0.5 rounded-full font-label text-[10px] ${statusBadgeClass(r.status)}">${esc(r.status)}</span>
           </div>
           <p class="font-title text-body-md text-light-on-surface truncate mt-0.5">${esc(r.title)}</p>
@@ -948,27 +982,27 @@
     document.getElementById('wb-fir-desc').textContent = r.description;
     const sb = document.getElementById('wb-fir-status-badge');
     sb.textContent = r.status;
-    sb.className = `px-3 py-1 rounded-full font-label text-label-sm ${statusBadgeClass(r.status)}`;
+    sb.className = `px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${statusBadgeClass(r.status)}`;
     document.getElementById('wb-print-link').href = `/reports/${r.report_id}/print`;
     document.getElementById('wb-status-select').value = r.status;
     document.getElementById('wb-officer-select').value = r.assigned_officer_id || '';
 
     document.getElementById('wb-persons-list').innerHTML = (d.persons || []).map((p) => `
-      <div class="p-2 rounded border border-light-outline-variant bg-light-surface-container-low flex justify-between text-xs">
+      <div class="p-2 rounded border border-light-outline-variant bg-light-background flex justify-between text-xs">
         <span><strong>${esc(p.person_type)}: ${esc(p.full_name)}</strong> (${esc(p.identifying_marks || 'No marks')}) — ${esc(p.statement_or_notes || '')}</span>
-        <span class="font-mono px-2 py-0.5 rounded bg-white">${esc(p.custody_status)}</span>
+        <span class="font-mono px-2 py-0.5 rounded bg-white border border-light-outline-variant">${esc(p.custody_status)}</span>
       </div>`).join('') || '<p class="text-xs text-light-on-surface-variant">No suspects/witnesses recorded yet.</p>';
 
     document.getElementById('wb-evidence-list').innerHTML = (d.evidence || []).map((ev) => {
       const isImg = (ev.mime_type || '').startsWith('image/');
       const fileUrl = `/static/${ev.file_path}`;
       return `
-        <div class="p-3 rounded border border-light-outline-variant bg-light-surface-container-low flex flex-col sm:flex-row justify-between gap-3">
+        <div class="p-3 rounded border border-light-outline-variant bg-light-background flex flex-col sm:flex-row justify-between gap-3">
           <div class="flex gap-3">
             ${isImg ? `<button type="button" class="open-lightbox-btn w-20 h-16 rounded overflow-hidden border border-light-outline-variant shrink-0" data-img="${esc(fileUrl)}" data-title="${esc(ev.title)}" data-meta="${esc(ev.evidence_type)}" data-hash="${esc(ev.sha256_hash)}"><img src="${esc(fileUrl)}" class="w-full h-full object-cover" alt="${esc(ev.title)}"></button>` : ''}
             <div class="text-xs space-y-0.5">
-              <p class="font-semibold text-light-primary">#${ev.evidence_id} · ${esc(ev.title)} (${esc(ev.evidence_type)})</p>
-              <p class="font-mono text-[11px] text-teal-accent break-all">SHA-256: ${esc(ev.sha256_hash)}</p>
+              <p class="font-semibold text-light-on-surface">#${ev.evidence_id} · ${esc(ev.title)} (${esc(ev.evidence_type)})</p>
+              <p class="font-mono text-[11px] text-on-emerald-container break-all">SHA-256: ${esc(ev.sha256_hash)}</p>
             </div>
           </div>
           <div class="flex sm:flex-col items-end justify-between gap-1 shrink-0">
@@ -985,7 +1019,7 @@
     }
 
     const invHtml = (d.investigation_logs || []).map((l) => `<div class="p-2 rounded border border-light-outline-variant text-xs flex justify-between"><span><strong>${esc(l.action_taken)}</strong> (${esc(l.previous_status || 'NEW')} &rarr; ${esc(l.new_status)}) · ${esc(l.remarks || '')}</span><span class="font-mono">${esc(l.updated_at)}</span></div>`).join('');
-    const custHtml = (d.custody_logs || []).map((c) => `<div class="p-2 rounded border border-teal-accent/30 bg-teal-container/20 text-xs flex justify-between"><span><strong>Custody: ${esc(c.action)}</strong> — ${esc(c.evidence_title)} (${esc(c.handler_name || 'System')}) · ${esc(c.remarks || '')}</span><span class="font-mono">${esc(c.logged_at)}</span></div>`).join('');
+    const custHtml = (d.custody_logs || []).map((c) => `<div class="p-2 rounded border border-emerald/30 bg-emerald-container/40 text-xs flex justify-between"><span><strong>Custody: ${esc(c.action)}</strong> — ${esc(c.evidence_title)} (${esc(c.handler_name || 'System')}) · ${esc(c.remarks || '')}</span><span class="font-mono">${esc(c.logged_at)}</span></div>`).join('');
     document.getElementById('wb-logs-list').innerHTML = (invHtml + custHtml) || '<p class="text-xs text-light-on-surface-variant">No audit logs yet.</p>';
   }
 
@@ -1059,7 +1093,7 @@
     if (tabs) {
       tabs.innerHTML = state.crudTables.map((t) => {
         const active = t.name === state.activeCrudTable;
-        return `<button type="button" data-crud-tab="${esc(t.name)}" class="px-3 py-1 rounded-full font-mono text-mono-sm transition-colors ${active ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary'}">${esc(t.name)} (${t.row_count})</button>`;
+        return `<button type="button" data-crud-tab="${esc(t.name)}" class="px-3 py-1 rounded font-mono text-mono-sm transition-colors ${active ? 'bg-light-primary text-light-on-primary' : 'bg-light-background border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary'}">${esc(t.name)} (${t.row_count})</button>`;
       }).join('');
     }
   }
@@ -1090,7 +1124,7 @@
             const s = String(v);
             return `<td class="px-3 py-2 max-w-[220px] truncate font-mono" title="${esc(s)}">${esc(s.length > 44 ? s.slice(0, 44) + '…' : s)}</td>`;
           }).join('');
-          return `<tr class="hover:bg-light-surface-container-low/60">${cells}<td class="px-3 py-2 text-right whitespace-nowrap space-x-1"><button type="button" data-crud-edit="${pkVal}" class="px-2 py-1 rounded bg-light-secondary-container text-light-primary font-label text-[11px]">Edit</button><button type="button" data-crud-delete="${pkVal}" class="px-2 py-1 rounded bg-light-error-container text-light-on-error-container font-label text-[11px]">Delete</button></td></tr>`;
+          return `<tr class="hover:bg-light-background/80">${cells}<td class="px-3 py-2 text-right whitespace-nowrap space-x-1"><button type="button" data-crud-edit="${pkVal}" class="px-2 py-1 rounded bg-light-primary-container text-light-on-primary-container font-label text-[11px]">Edit</button><button type="button" data-crud-delete="${pkVal}" class="px-2 py-1 rounded bg-light-error-container text-light-on-error-container font-label text-[11px]">Delete</button></td></tr>`;
         }).join('');
     }
   }
@@ -1146,9 +1180,9 @@
         const key = btn.getAttribute('data-sql-preset');
         if (!sqlPresets[key]) return;
         document.querySelectorAll('.sql-preset-btn').forEach((b) => {
-          b.className = 'sql-preset-btn px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm';
+          b.className = 'sql-preset-btn px-3 py-1 rounded bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-sm';
         });
-        btn.className = 'sql-preset-btn px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm';
+        btn.className = 'sql-preset-btn px-3 py-1 rounded bg-light-primary text-light-on-primary font-label text-label-sm';
         document.getElementById('sql-query-input').value = sqlPresets[key];
         executeSqlQuery();
       });
@@ -1192,12 +1226,12 @@
     if (!list || !items?.length) return;
     if (badge) badge.textContent = `${items[0].elapsed_ms}ms · ${items[0].row_count} rows`;
     list.innerHTML = items.slice(0, 6).map((it) => `
-      <div class="p-gutter-sm rounded-lg bg-light-surface-container border border-light-outline-variant">
+      <div class="p-gutter-sm rounded bg-light-background border border-light-outline-variant">
         <div class="flex items-center justify-between text-[11px] font-mono mb-1">
-          <span class="text-teal-accent font-semibold">${esc(it.label)}</span>
+          <span class="text-light-primary font-semibold">${esc(it.label)}</span>
           <span class="text-light-on-surface-variant">${it.elapsed_ms}ms · ${it.row_count} rows · ${esc(it.timestamp)}</span>
         </div>
-        <pre class="font-mono text-[11px] text-light-primary whitespace-pre-wrap break-all">${esc(it.sql)}</pre>
+        <pre class="font-mono text-[11px] text-light-on-surface whitespace-pre-wrap break-all">${esc(it.sql)}</pre>
       </div>
     `).join('');
   }

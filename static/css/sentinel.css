@@ -1,4 +1,4 @@
-.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+.material-symbols-outlined {
   display: inline-block;
   width: 1em;
   height: 1em;
@@ -10,87 +10,22 @@
   vertical-align: middle;
 }
 
-/* Professional-grade filmic color grading & shadow depth */
-.cinema-shadow {
-  box-shadow: 0 24px 48px -12px rgba(0, 32, 70, 0.09), 0 4px 16px -4px rgba(0, 32, 70, 0.04);
-}
-.cinema-shadow-deep {
-  box-shadow: 0 36px 72px -16px rgba(0, 32, 70, 0.14), 0 8px 24px -6px rgba(0, 32, 70, 0.06);
-}
-.filmic-grade {
-  filter: contrast(1.03) saturate(0.92) sepia(0.05);
-}
-
-/* Glitch-free 3D Stage & Scrolltelling */
-.stage-perspective {
-  perspective: 1400px;
-}
-.stage-3d {
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.layer-back {
-  transform: translateZ(-24px);
-}
-.layer-mid {
-  transform: translateZ(24px);
-}
-.layer-front {
-  transform: translateZ(56px);
-}
-
-/* Glitch-free 3D Flash Card Flip */
-.flashcard-scene {
-  perspective: 1200px;
-}
-.flashcard-inner {
-  position: relative;
-  width: 100%;
-  min-height: 264px;
-  transform-style: preserve-3d;
-  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-.flashcard-scene.is-flipped .flashcard-inner {
-  transform: rotateY(180deg);
-}
-.flashcard-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.flashcard-front {
-  visibility: visible;
-}
-.flashcard-scene.is-flipped .flashcard-front {
-  visibility: hidden;
-}
-.flashcard-back {
-  transform: rotateY(180deg);
-  visibility: hidden;
-}
-.flashcard-scene.is-flipped .flashcard-back {
-  visibility: visible;
-}
-
-/* Smooth Scroll Reveal */
-.reveal-node {
-  opacity: 1;
-  transform: translateY(0);
-  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Toast Notification */
 .sentinel-toast {
-  transition: opacity 220ms ease, transform 220ms ease;
+  transition: opacity 200ms ease, transform 200ms ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .stage-3d, .flashcard-inner, .reveal-node {
-    transition: none !important;
-    transform: none !important;
-    opacity: 1 !important;
-  }
+/* Custom subtle scrollbars for tables and queues */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
 }

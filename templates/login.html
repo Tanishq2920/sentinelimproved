@@ -1,28 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Login &amp; Role Switcher — SentinelDB{% endblock %}
+{% block title %}Login &amp; Role Switcher — CivicShield{% endblock %}
+{% block page_title %}Login &amp; Role Switcher{% endblock %}
 {% block content %}
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
 
   <!-- Left: Email/Password Sign In & Citizen Registration -->
-  <section class="lg:col-span-5 bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl cinema-shadow space-y-gutter-lg">
+  <section class="lg:col-span-5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg space-y-gutter-md">
     <div>
-      <p class="font-mono text-mono-sm text-teal-accent mb-1">PAGE 01 · AUTHENTICATION PORTAL</p>
-      <h1 class="font-headline text-headline-lg text-light-primary">Sign In or Register</h1>
-      <p class="font-body text-body-md text-light-on-surface-variant mt-1">Authenticate against the <span class="font-mono">users</span> table or register a verified citizen account.</p>
+      <p class="font-mono text-mono-sm text-light-primary mb-1">AUTHENTICATION · USERS TABLE</p>
+      <h2 class="font-title text-title-lg text-light-on-surface">Sign In or Register Citizen</h2>
+      <p class="font-body text-body-md text-light-on-surface-variant mt-1">Authenticate using PBKDF2-SHA256 verified credentials or create a new citizen account.</p>
     </div>
 
-    <div class="flex gap-2 p-1 rounded-lg bg-light-surface-container-low border border-light-outline-variant">
-      <button type="button" id="auth-tab-login" class="flex-1 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-sm">Sign In</button>
-      <button type="button" id="auth-tab-register" class="flex-1 py-2 rounded text-light-on-surface-variant font-label text-label-sm">Register Citizen</button>
+    <div class="flex gap-1 p-1 rounded bg-light-surface-container-low border border-light-outline-variant">
+      <button type="button" id="auth-tab-login" class="flex-1 py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">Sign In</button>
+      <button type="button" id="auth-tab-register" class="flex-1 py-gutter-xs rounded text-light-on-surface-variant font-label text-label-sm">Register Citizen</button>
     </div>
 
     <form id="auth-login-form" class="space-y-gutter-md">
       <div>
-        <label for="login-email" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Email Address</label>
+        <label for="login-email" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs">Email Address</label>
         <input id="login-email" type="email" required placeholder="e.g. v.rathore@sentineldb.gov" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md">
       </div>
       <div>
-        <label for="login-password" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Password</label>
+        <label for="login-password" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs">Password</label>
         <input id="login-password" type="password" required placeholder="Enter password" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md">
       </div>
       <div class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant space-y-1">
@@ -30,53 +31,51 @@
         <p><strong>Officer:</strong> arjun.mehta@sentineldb.gov / Officer@123</p>
         <p><strong>Citizen:</strong> aarav.patel@gmail.com / Citizen@123</p>
       </div>
-      <button type="submit" class="w-full py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">Sign In to SentinelDB</button>
+      <button type="submit" class="w-full py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container transition-colors">Sign In to CivicShield</button>
     </form>
 
     <form id="auth-register-form" class="hidden space-y-gutter-md">
       <div>
-        <label for="reg-name" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Full Name</label>
+        <label for="reg-name" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs">Full Name</label>
         <input id="reg-name" type="text" required placeholder="Citizen full name" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md">
       </div>
       <div>
-        <label for="reg-email" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Email Address</label>
+        <label for="reg-email" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs">Email Address</label>
         <input id="reg-email" type="email" required placeholder="citizen@example.com" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md">
       </div>
       <div>
-        <label for="reg-phone" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Phone Number</label>
+        <label for="reg-phone" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs">Phone Number</label>
         <input id="reg-phone" type="text" required placeholder="+91-98..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md">
       </div>
       <div>
-        <label for="reg-password" class="block font-label text-label-sm text-light-on-surface-variant mb-1">Password (min 6 chars)</label>
+        <label for="reg-password" class="block font-label text-label-sm text-light-on-surface mb-gutter-xs">Password (min 6 chars)</label>
         <input id="reg-password" type="password" required minlength="6" placeholder="Create password" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md">
       </div>
-      <button type="submit" class="w-full py-gutter-sm rounded bg-teal-accent text-white font-label text-label-lg hover:opacity-95">Create Citizen Account</button>
+      <button type="submit" class="w-full py-gutter-sm rounded bg-emerald text-white font-label text-label-lg hover:opacity-95">Create Citizen Account</button>
     </form>
   </section>
 
-  <!-- Right: 1-Click Demo Role Switcher Cards -->
-  <section class="lg:col-span-7 space-y-gutter-lg">
-    <div class="bg-light-surface-container-lowest rounded-xl border border-light-outline-variant p-gutter-xl cinema-shadow space-y-gutter-md">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-gutter-md border-b border-light-outline-variant">
-        <div>
-          <p class="font-mono text-mono-sm text-teal-accent">1-CLICK VIVA DEMO PERSONAS</p>
-          <h2 class="font-headline text-headline-md text-light-primary">Switch Role Instantly</h2>
-        </div>
-        <span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-primary font-mono text-mono-sm">Session Persisted</span>
+  <!-- Right: 1-Click Role Switcher Cards -->
+  <section class="lg:col-span-7 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-gutter-lg space-y-gutter-md">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+      <div>
+        <p class="font-mono text-mono-sm text-light-primary">1-CLICK ROLE SWITCHER</p>
+        <h2 class="font-title text-title-lg text-light-on-surface">Demo Personas (Citizen · Officer · Admin)</h2>
       </div>
+      <span class="px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container font-mono text-mono-sm">Session Persisted</span>
+    </div>
 
-      <p class="font-body text-body-md text-light-on-surface-variant">
-        Select any role below to switch your active Flask session immediately and explore role-specific workflows across all pages.
-      </p>
+    <p class="font-body text-body-md text-light-on-surface-variant">
+      Click any persona card to immediately switch your active session and test role-specific workflows across CivicShield.
+    </p>
 
-      <div id="login-persona-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md"></div>
+    <div id="login-persona-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md"></div>
 
-      <div class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap gap-gutter-sm">
-        <a href="/dashboard" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">Go to Dashboard</a>
-        <a href="/file-fir" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low text-light-primary font-label text-label-sm">File New FIR</a>
-        <a href="/workbench" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low text-light-primary font-label text-label-sm">Open Officer Workbench</a>
-        <a href="/db-manager" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low text-light-primary font-label text-label-sm">Open 9-Table CRUD</a>
-      </div>
+    <div class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap gap-gutter-sm">
+      <a href="/dashboard" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm">Go to Dashboard</a>
+      <a href="/file-fir" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-background text-light-primary font-label text-label-sm">File New FIR</a>
+      <a href="/workbench" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-background text-light-primary font-label text-label-sm">Investigation Workbench</a>
+      <a href="/db-manager" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-background text-light-primary font-label text-label-sm">9-Table DB Manager</a>
     </div>
   </section>
 
