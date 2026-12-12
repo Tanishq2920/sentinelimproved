@@ -151,16 +151,26 @@
       messages.insertAdjacentHTML('beforeend', `<div class="ml-8 rounded-lg bg-crimson/15 border border-crimson/40 p-2.5 text-ink">${esc(prompt)}</div>`);
       if (inp) inp.value = '';
       if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '...'; }
+
+      const loadingId = `ai-loading-${Date.now()}`;
+      messages.insertAdjacentHTML('beforeend', `
+        <div id="${loadingId}" class="mr-3 rounded-lg border border-hairline bg-surface-card p-3 flex items-center gap-2 text-ink-muted font-mono text-[11px]">
+          <span class="material-symbols-outlined text-[15px] text-teal-fg animate-spin" aria-hidden="true">progress_activity</span>
+          <span>Querying authorized SentinelDB tables (IST)...</span>
+        </div>
+      `);
       messages.scrollTop = messages.scrollHeight;
 
       try {
         const reportId = val('ai-context-fir') ? Number(val('ai-context-fir')) : null;
         const documentId = val('ai-context-doc') ? Number(val('ai-context-doc')) : null;
-        const res = await apiFetch('/api/ai/assist', {
+        const res = await apiFetch('/api/assistant/query', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: prompt, prompt, report_id: reportId, document_id: documentId }),
+          body: JSON.stringify({ message: prompt, query: prompt, prompt, report_id: reportId, document_id: documentId }),
         });
+
+        document.getElementById(loadingId)?.remove();
 
         const refsHtml = (res.sources || []).map((s) => {
           if (s.type === 'FIR') {
@@ -172,19 +182,97 @@
           return `<span class="px-2 py-0.5 rounded bg-surface-well border border-hairline font-mono text-[10px] text-ink-muted">${esc(s.label)}</span>`;
         }).join(' ');
 
-        const engineLabel = res.ai_available ? `Gemini Forensic Engine (${res.model || 'gemini'})` : 'Structured Record Search';
-        messages.insertAdjacentHTML('beforeend', `
-          <div class="mr-3 rounded-lg border ${res.ai_available ? 'border-teal-accent/40 bg-surface-card' : 'border-amber-accent/40 bg-ai-fallback'} p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
-              <span class="${res.ai_available ? 'text-teal-fg' : 'text-warning-fg'}">${esc(engineLabel)}</span>
-              <span class="text-ink-dim">${res.ai_available ? 'LIVE AI' : 'STRUCTURED FALLBACK'}</span>
+        const dateRangeHtml = res.date_range
+          ? `<div class="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-ink-muted">
+               <span class="px-1.5 py-0.5 rounded bg-surface-well border border-hairline text-ink">RANGE: ${esc(res.date_range.from)} &rarr; ${esc(res.date_range.to)} (${esc(res.date_range.timezone || 'Asia/Kolkata')})</span>
+               <span class="px-1.5 py-0.5 rounded bg-surface-well border border-hairline text-teal-fg">${Number(res.total || 0)} RECORD(S)</span>
+             </div>`
+          : `<div class="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-ink-muted">
+               <span class="px-1.5 py-0.5 rounded bg-surface-well border border-hairline text-teal-fg">${Number(res.total || 0)} RECORD(S)</span>
+               ${(res.table_sources || []).length ? `<span class="px-1.5 py-0.5 rounded bg-surface-well border border-hairline">TABLES: ${esc(res.table_sources.join(', '))}</span>` : ''}
+             </div>`;
+
+        let comparisonHtml = '';
+        if (res.comparison && res.comparison.period_a && res.comparison.period_b) {
+          const a = res.comparison.period_a;
+          const b = res.comparison.period_b;
+          comparisonHtml = `
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="rounded border border-hairline bg-surface-well p-2 font-mono text-[10px]">
+                <div class="text-ink-muted uppercase">${esc(a.period)}</div>
+                <div class="text-sm font-semibold text-ink">${Number(a.total_cases)} FIR(s)</div>
+                <div class="text-ink-dim">Pending: ${Number(a.pending_cases)} · Resolved: ${Number(a.resolved_cases)}</div>
+              </div>
+              <div class="rounded border border-hairline bg-surface-well p-2 font-mono text-[10px]">
+                <div class="text-ink-muted uppercase">${esc(b.period)}</div>
+                <div class="text-sm font-semibold text-ink">${Number(b.total_cases)} FIR(s)</div>
+                <div class="text-ink-dim">Delta: ${res.comparison.delta >= 0 ? '+' : ''}${res.comparison.delta} (${res.comparison.pct_change}%)</div>
+              </div>
             </div>
+          `;
+        }
+
+        let tableHtml = '';
+        const cols = Array.isArray(res.columns) ? res.columns : [];
+        const recs = Array.isArray(res.records) ? res.records : [];
+        if (cols.length > 0 && recs.length > 0) {
+          const displayRows = recs.slice(0, 25);
+          const thead = cols.map((c) => `<th class="px-2 py-1.5 text-left font-mono text-[9.5px] uppercase text-ink-muted whitespace-nowrap">${esc(c.label)}</th>`).join('');
+          const tbody = displayRows.map((row) => {
+            const tds = cols.map((c) => {
+              const rawVal = row[c.key] ?? '—';
+              if (c.key === 'fir_number' && row.report_id) {
+                return `<td class="px-2 py-1.5 font-mono text-[10px] whitespace-nowrap"><button type="button" data-inspect-id="${Number(row.report_id)}" class="inspect-fir-btn text-teal-fg hover:underline font-semibold">${esc(rawVal)}</button></td>`;
+              }
+              return `<td class="px-2 py-1.5 text-[10.5px] text-ink max-w-[160px] truncate" title="${esc(rawVal)}">${esc(rawVal)}</td>`;
+            }).join('');
+            return `<tr class="border-t border-hairline/60 hover:bg-surface-well/60">${tds}</tr>`;
+          }).join('');
+
+          tableHtml = `
+            <div class="max-h-52 overflow-auto rounded-md border border-hairline bg-graphite">
+              <table class="sentinel-table w-full border-collapse">
+                <thead class="bg-surface-well sticky top-0"><tr>${thead}</tr></thead>
+                <tbody>${tbody}</tbody>
+              </table>
+              ${recs.length > 25 ? `<div class="px-2 py-1 font-mono text-[9.5px] text-ink-dim border-t border-hairline">Showing top 25 of ${recs.length} matching rows.</div>` : ''}
+            </div>
+          `;
+        }
+
+        let cardClass = 'border-amber-accent/40 bg-ai-fallback';
+        let badgeLabel = 'DATABASE QUERY ENGINE';
+        let titleColor = 'text-warning-fg';
+        if (res.invalid_date || res.read_only_blocked || res.restricted) {
+          cardClass = 'border-crimson/50 bg-crimson-tint';
+          badgeLabel = res.invalid_date ? 'DATE VALIDATION' : res.read_only_blocked ? 'READ-ONLY GUARD' : 'ACCESS RESTRICTED';
+          titleColor = 'text-danger-fg';
+        } else if (res.needs_clarification) {
+          cardClass = 'border-amber-accent/50 bg-surface-card';
+          badgeLabel = 'CLARIFICATION NEEDED';
+          titleColor = 'text-warning-fg';
+        } else if (res.ai_available) {
+          cardClass = 'border-teal-accent/40 bg-surface-card';
+          badgeLabel = `LIVE AI + DB (${res.model || 'gemini'})`;
+          titleColor = 'text-teal-fg';
+        }
+
+        messages.insertAdjacentHTML('beforeend', `
+          <div class="mr-2 rounded-lg border ${cardClass} p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+              <span class="${titleColor} font-semibold">${esc(badgeLabel)}</span>
+              <span class="text-ink-dim uppercase">${esc(res.entity || 'assistant')}</span>
+            </div>
+            ${!res.invalid_date && !res.needs_clarification && !res.read_only_blocked && !res.restricted ? dateRangeHtml : ''}
             <div class="text-ink whitespace-pre-wrap leading-relaxed">${esc(res.answer)}</div>
+            ${comparisonHtml}
+            ${tableHtml}
             ${refsHtml ? `<div class="flex flex-wrap gap-1 pt-1 border-t border-hairline/70">${refsHtml}</div>` : ''}
-            <p class="font-mono text-[9.5px] text-ink-dim">${esc(res.disclaimer || 'Advisory output only.')}</p>
+            <p class="font-mono text-[9.5px] text-ink-dim">${esc(res.disclaimer || 'Grounded strictly in SentinelDB records.')}</p>
           </div>
         `);
       } catch (err) {
+        document.getElementById(loadingId)?.remove();
         showToast(err.message, 'error');
         messages.insertAdjacentHTML('beforeend', `<div class="rounded-lg border border-crimson/40 bg-crimson-tint p-2.5 text-danger-fg">${esc(err.message)}</div>`);
       } finally {

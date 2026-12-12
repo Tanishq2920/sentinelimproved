@@ -28,7 +28,7 @@
   <div id="floating-intel-dock" class="fixed bottom-3 right-3 z-50 flex flex-col items-end gap-2 max-w-[calc(100vw-24px)]">
 
     <!-- Expanded AI Forensic Assistant Workspace -->
-    <aside id="ai-assistant-widget" aria-label="AI Forensic Assistant" class="hidden ai-widget-panel w-[min(430px,calc(100vw-24px))] h-[min(560px,calc(100vh-88px))] rounded-2xl glass-panel border border-hairline cinema-shadow-deep flex flex-col overflow-hidden">
+    <aside id="ai-assistant-widget" aria-label="AI Forensic Assistant" class="hidden ai-widget-panel w-[min(500px,calc(100vw-24px))] h-[min(590px,calc(100vh-88px))] rounded-2xl glass-panel border border-hairline cinema-shadow-deep flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-hairline bg-surface-card flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="w-7 h-7 rounded bg-teal-container border border-teal-accent/40 text-teal-accent flex items-center justify-center shrink-0">
@@ -36,7 +36,7 @@
           </span>
           <div class="min-w-0">
             <p class="font-mono text-[11px] font-semibold tracking-wider text-ink truncate">AI FORENSIC ASSISTANT</p>
-            <p id="ai-status-subtitle" class="font-mono text-[10px] text-ink-muted truncate">Advisory intelligence · Role-scoped context</p>
+            <p id="ai-status-subtitle" class="font-mono text-[10px] text-ink-muted truncate">Database-aware intelligence · Asia/Kolkata (IST)</p>
           </div>
         </div>
         <button id="ai-widget-close-btn" type="button" title="Minimize AI Assistant" class="w-7 h-7 rounded bg-graphite-elevated text-ink-muted hover:text-ink border border-hairline flex items-center justify-center">
@@ -56,22 +56,25 @@
 
       <!-- Preset Forensic Prompt Chips -->
       <div class="px-3.5 py-2 border-b border-hairline bg-surface-strip flex flex-wrap gap-1.5 shrink-0">
-        <button type="button" data-ai-prompt="Summarize all overdue SLA cases and top critical priorities in my scope." class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Overdue SLA brief</button>
-        <button type="button" data-ai-prompt="Which cases share similar IPC/BNS patterns or suspects?" class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Related case patterns</button>
-        <button type="button" data-ai-prompt="Summarize the selected FIR dossier, evidence integrity status, and recommended next investigative steps." class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Summarize active FIR</button>
+        <button type="button" data-ai-prompt="Show FIRs registered today." class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Today's FIRs</button>
+        <button type="button" data-ai-prompt="Show pending cases from this month." class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Pending Cases</button>
+        <button type="button" data-ai-prompt="Show investigations updated in the last 14 days." class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Recent Investigations</button>
+        <button type="button" data-ai-prompt="Find evidence uploaded today." class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Evidence Uploaded Today</button>
+        <button type="button" data-ai-prompt="Show monthly crime statistics." class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Monthly Crime Statistics</button>
+        <button type="button" data-ai-prompt="Find all overdue cases." class="ai-prompt-chip px-2 py-1 rounded border border-hairline bg-graphite text-[10.5px] font-label text-ink hover:border-teal-accent/60">Overdue Cases</button>
       </div>
 
       <!-- Conversation Output -->
       <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
         <div class="rounded-lg border border-hairline bg-surface-card p-3 text-ink-muted leading-relaxed">
-          <p class="font-mono text-[10px] text-teal-accent uppercase mb-1">ADVISORY INTELLIGENCE READY</p>
-          Ask for FIR summaries, SLA breach triage, related-case comparisons, legal IPC/BNS lookups, or uploaded document Q&amp;A. Outputs cite real SentinelDB IDs and never replace legal verification.
+          <p class="font-mono text-[10px] text-teal-accent uppercase mb-1">DATABASE-CONNECTED INTELLIGENCE READY</p>
+          Ask natural-language questions about FIRs, dates or date ranges (IST), evidence exhibits, investigation logs, officers, station statistics, or overdue SLA cases. Every answer is retrieved directly from authorized SentinelDB tables.
         </div>
       </div>
 
       <!-- Query Form -->
       <form id="ai-assist-form" class="p-3 border-t border-hairline bg-graphite flex items-center gap-2 shrink-0">
-        <input id="ai-prompt-input" type="text" required placeholder="Ask forensic question..." class="flex-1 rounded-md border border-hairline bg-surface-well text-ink text-xs px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-accent">
+        <input id="ai-prompt-input" type="text" required placeholder="e.g. Show FIRs between 1 Dec and 10 Dec 2026..." class="flex-1 rounded-md border border-hairline bg-surface-well text-ink text-xs px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-accent">
         <button id="ai-send-btn" type="submit" class="px-3.5 py-2 rounded-md bg-teal-600 hover:bg-teal-500 text-white font-label text-xs font-semibold shrink-0">Ask</button>
       </form>
     </aside>

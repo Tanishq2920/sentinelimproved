@@ -44,7 +44,7 @@ import {
   verifyPassword,
 } from './db.js';
 import { executeReadOnlySql } from './sqlEngine.js';
-import { enhanceDocumentAnalysisWithGemini, isGeminiConfigured, runForensicAssistantQuery } from './aiAssistant.js';
+import { enhanceDocumentAnalysisWithGemini, isGeminiConfigured, runDatabaseAssistantQuery } from './aiAssistant.js';
 import { REPORT_TYPES, buildReportDataset, renderReportCsv, renderReportPdf, renderReportXlsx } from './reportExporter.js';
 
 initDatabase();
@@ -2860,21 +2860,27 @@ app.get('/api/ai/status', requireAuthApi, (req, res) => {
   });
 });
 
-app.post('/api/ai/assist', requireAuthApi, async (req, res) => {
-  const query = String(req.body?.query || req.body?.prompt || '').trim();
-  if (!query || query.length < 2) {
-    return res.status(400).json({ error: 'Enter a forensic question or search prompt (at least 2 characters).' });
+async function handleAssistantQueryRequest(req, res) {
+  const question = String(req.body?.message || req.body?.query || req.body?.prompt || '').trim();
+  if (!question || question.length < 2) {
+    return res.status(400).json({
+      success: false,
+      error: 'Enter a forensic question or search prompt (at least 2 characters).',
+    });
   }
-  if (query.length > 1000) {
-    return res.status(400).json({ error: 'Assistant prompt must be 1000 characters or fewer.' });
+  if (question.length > 1000) {
+    return res.status(400).json({
+      success: false,
+      error: 'Assistant prompt must be 1000 characters or fewer.',
+    });
   }
 
   try {
     const reportId = req.body?.report_id ? Number(req.body.report_id) : null;
     const documentId = req.body?.document_id ? Number(req.body.document_id) : null;
-    const result = await runForensicAssistantQuery(req.activeUser, query, {
-      report_id: reportId,
-      document_id: documentId,
+    const result = await runDatabaseAssistantQuery(req.activeUser, question, {
+      report_id: Number.isFinite(reportId) ? reportId : null,
+      document_id: Number.isFinite(documentId) ? documentId : null,
     });
     addAuditEvent({
       actorUserId: req.activeUser.user_id,
@@ -2883,18 +2889,22 @@ app.post('/api/ai/assist', requireAuthApi, async (req, res) => {
       eventCategory: 'document',
       action: 'AI_ASSISTANT_QUERY',
       entityType: 'assistant',
-      summary: `${req.activeUser.role} queried Forensic Assistant (${result.sources.length} cited records)`,
+      summary: `${req.activeUser.role} queried Database-Aware Assistant (${result.entity || 'validation'} · ${result.total ?? 0} record(s))`,
       ipAddress: getClientIp(req),
     });
     persistDatabase();
     return res.json(result);
   } catch (err) {
     return res.status(502).json({
-      error: `AI Assistant service error: ${err.message || 'Upstream Gemini request failed.'}`,
+      success: false,
+      error: `AI Assistant service error: ${err.message || 'Database assistant query failed.'}`,
       ai_available: isGeminiConfigured(),
     });
   }
-});
+}
+
+app.post('/api/assistant/query', requireAuthApi, handleAssistantQueryRequest);
+app.post('/api/ai/assist', requireAuthApi, handleAssistantQueryRequest);
 
 // ============================================================================
 // Operations: Police Station, Officer & SLA Escalation APIs (Parts 11 & 13)
